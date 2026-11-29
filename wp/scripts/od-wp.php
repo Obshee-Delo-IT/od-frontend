@@ -1164,7 +1164,18 @@ function od_wp_short_films(): array
  */
 function od_wp_create_short_category(bool $apply): void
 {
-    $short = od_wp_short_films();
+    od_wp_create_film_category(od_wp_short_films(), $apply);
+}
+
+/**
+ * Creates a catalogue category under «Видео» from a registry like
+ * {@see od_wp_short_films()} and tags its films. Shared by «Короткометражные»
+ * and «Команда Познавалова».
+ *
+ * @param array{slug: string, name: string, films: array<int, string>} $short
+ */
+function od_wp_create_film_category(array $short, bool $apply): void
+{
 
     $parent = get_term_by('slug', OD_WP_VIDEO_PARENT, 'category');
     if (!$parent) {
@@ -1192,7 +1203,7 @@ function od_wp_create_short_category(bool $apply): void
         WP_CLI::log(sprintf('«%s»: to be created under «%s» (#%d)', $short['name'], OD_WP_VIDEO_PARENT, $parent->term_id));
 
         if (!$apply) {
-            // Without the term there is no id to tag with, and reporting twelve
+            // Without the term there is no id to tag with, and reporting the
             // films against a term that does not exist would be a lie.
             return;
         }
@@ -1244,6 +1255,42 @@ function od_wp_create_short_category(bool $apply): void
 
         WP_CLI::success(sprintf('%s (#%d): tagged', $slug, $post->ID));
     }
+}
+
+/**
+ * «Команда Познавалова» — a shelf of its own beside «Мультфильмы».
+ *
+ * As of 2026-11-29 every one of the ten posts in «Мультфильмы» (`mult`) on
+ * od-stage is a «Команда Познавалова» episode, the English «The Mystery of the
+ * Deadly Smoke» included (its link is team-lernit.com, the series' own site).
+ * They keep «Мультфильмы»; this is a second category, so a cartoon that is not
+ * Познавалов's can go into `mult` later without this shelf drawing it.
+ *
+ * @return array{slug: string, name: string, films: array<int, string>}
+ */
+function od_wp_poznavalov_films(): array
+{
+    return [
+        'slug' => 'poznavalov',
+        'name' => 'Команда Познавалова',
+        'films' => [
+            'сахар-атакует',
+            'большая-опасность-маленьких-размеро',
+            'история-с-ушами',
+            'пожиратели-мозга',
+            'команда-познавалова-задача-по-зубам',
+            'скрытые-вопросы-тайна-едкого-дыма',
+            'скрытые-вопросы-опасное-погружение',
+            'мультфильм-опасное-погружение-сер',
+            '28749',
+            'multfilm-tayna-edkogo-dyma',
+        ],
+    ];
+}
+
+function od_wp_create_poznavalov_category(bool $apply): void
+{
+    od_wp_create_film_category(od_wp_poznavalov_films(), $apply);
 }
 
 /**
@@ -2045,6 +2092,7 @@ $tasks = [
     'rehost-posters' => 'od_wp_rehost_posters',
     'strip-footer-links' => 'od_wp_strip_footer_links',
     'create-short-category' => 'od_wp_create_short_category',
+    'create-poznavalov-category' => 'od_wp_create_poznavalov_category',
     'tag-film-topics' => 'od_wp_tag_film_topics',
     'author-footer' => 'od_wp_author_footer',
     'retire-pages' => 'od_wp_retire_pages',

@@ -82,14 +82,17 @@ describe('catalogueMetadata', () => {
     expect(new Set(cards.map((card) => card && 'url' in card && card.url)).size).toBe(cards.length);
     // Distinct images too, not just distinct words: the five shared one card
     // until each segment got its own, and a reader cannot tell «Фильмы» from
-    // «Мультфильмы» in a feed by the title alone. «Короткометражные» is the one
-    // exception and a deliberate one — the section is newer than the artwork, so
-    // it borrows the catalogue's card until a sixth is drawn.
+    // «Мультфильмы» in a feed by the title alone. «Короткометражные» and «Команда
+    // Познавалова» are the exceptions, and deliberate ones — both sections are
+    // newer than the artwork, so they borrow the catalogue's card until theirs
+    // are drawn.
     const drawn = cards.filter((card) => JSON.stringify(card?.images) !== JSON.stringify(cards[0]?.images));
     expect(new Set(drawn.map((card) => JSON.stringify(card?.images))).size).toBe(drawn.length);
-    expect(JSON.stringify(catalogueMetadata('short').openGraph?.images)).toBe(
-      JSON.stringify(catalogueMetadata(null).openGraph?.images)
-    );
+    for (const borrowed of ['short', 'poznavalov'] as const) {
+      expect(JSON.stringify(catalogueMetadata(borrowed).openGraph?.images)).toBe(
+        JSON.stringify(catalogueMetadata(null).openGraph?.images)
+      );
+    }
   });
 });
 

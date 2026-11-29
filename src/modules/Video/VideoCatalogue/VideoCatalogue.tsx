@@ -59,6 +59,15 @@ const CATALOGUE_COPY: Record<CatalogueKey, CatalogueCopy> = {
     description: 'Мультфильмы общероссийской общественной организации «Общее дело»',
     card: '/og-multy.png',
   },
+  poznavalov: {
+    label: 'Познавалов',
+    heading: 'Команда Познавалова',
+    title: 'Команда Познавалова — ОБЩЕЕ ДЕЛО',
+    description:
+      'Научно-познавательный мультсериал «Команда Познавалова» общероссийской общественной организации «Общее дело»',
+    // Borrows the catalogue card, like `short`: no artwork of its own yet.
+    card: '/og-video.png',
+  },
   roliki: {
     label: 'Ролики',
     heading: 'Ролики',
