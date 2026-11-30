@@ -28,16 +28,12 @@ import { TOPIC_PARAM, type FilmTopicKey } from './filmTopics';
  * existed, and the proxy 301'd the whole item to `/video/`. The category is
  * real now — `create-short-category` in `wp/scripts/od-wp.php` creates it and
  * tags the twelve films the old curated page listed — so the segment is served
- * here and the redirect is gone.
- *
- * `poznavalov` («Команда Познавалова») is the same shape: a second shelf made by
- * `create-poznavalov-category`, and today it holds every «Мультфильмы» post. The films are mostly «Ролики» as well; a film
+ * here and the redirect is gone. The films are mostly «Ролики» as well; a film
  * carries as many categories as it belongs to, and «Все» de-duplicates.
  */
 export const FILM_CATEGORY_SLUGS = {
   filmy: 'movies',
   multy: 'mult',
-  poznavalov: 'poznavalov',
   roliki: 'roliki',
   short: 'short',
   'famous-people': 'famous',
