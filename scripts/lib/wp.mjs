@@ -13,7 +13,7 @@
  * «Короткометражные» is 671 on od-stage and 670 on od-wp, and a script pointed
  * at `.env.prod` with the other tier's number silently exports the wrong shelf.
  */
-export const FILM_CATEGORY_SLUGS = ['movies', 'mult', 'poznavalov', 'roliki', 'short', 'famous'];
+export const FILM_CATEGORY_SLUGS = ['movies', 'mult', 'roliki', 'short', 'famous'];
 
 /**
  * «Видео события» (52, slug `actual`) — event reports. Not part of the

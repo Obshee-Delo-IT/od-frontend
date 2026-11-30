@@ -40,7 +40,7 @@ describe('filmCategoryIds', () => {
     await filmCategoryIds(['short']);
 
     const [url] = wpFetch.mock.calls[0];
-    expect(url).toContain('/wp/v2/categories?slug=movies,mult,poznavalov,roliki,short,famous');
+    expect(url).toContain('/wp/v2/categories?slug=movies,mult,roliki,short,famous');
     expect(url).toContain('per_page=100');
   });
 

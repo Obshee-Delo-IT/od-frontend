@@ -6,7 +6,7 @@ describe('FILM_CATEGORY_SLUGS', () => {
     // These segments are the live URLs — /video/multy/ and /video/filmy/ are
     // the #2 and #3 entry pages on the site — so a rename here silently drops
     // that traffic into a 404.
-    expect(FILM_CATEGORY_SEGMENTS).toEqual(['filmy', 'multy', 'poznavalov', 'roliki', 'short', 'famous-people']);
+    expect(FILM_CATEGORY_SEGMENTS).toEqual(['filmy', 'multy', 'roliki', 'short', 'famous-people']);
   });
 
   it('serves «Короткометражные» — the category the nav always pointed at exists now', () => {
