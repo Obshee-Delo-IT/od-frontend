@@ -13,7 +13,7 @@
  * The categories say what a film *is* (фильм, мультфильм, ролик,
  * короткометражный, известные люди) and never what it is about, which is the
  * gap two reviewers reported independently in August 2026: a teacher wants *the
- * film about smoking*, not the newest film. These nine tags are that axis.
+ * film about smoking*, not the newest film. These ten tags are that axis.
  *
  * Values are the WordPress **slugs**, and the term ids are looked up from them
  * (`shared/api/termIds.ts`) — the same move, and for the same reason, as
@@ -34,7 +34,7 @@
  *
  * **Ordinary tags, not a taxonomy of their own.** The install carries 384 tags,
  * ten years of one-off keywords, and nothing queries them; reading exactly these
- * nine slugs is what makes them a filter, the same way {@link FILM_CATEGORY_SLUGS}
+ * ten slugs is what makes them a filter, the same way {@link FILM_CATEGORY_SLUGS}
  * reads five category slugs out of a much larger tree.
  *
  * Declaration order is the order of the chips. It is deliberate rather than
@@ -52,6 +52,7 @@ export const FILM_TOPICS = {
   health: 'health',
   faith: 'faith',
   gadgets: 'gadgets',
+  poznavalov: 'poznavalov',
 } as const;
 
 export type FilmTopicKey = keyof typeof FILM_TOPICS;
@@ -63,7 +64,7 @@ export type FilmTopicKey = keyof typeof FILM_TOPICS;
  * реклама», «Семья и отношения», «История и патриотизм», «Вера и традиция»,
  * «Гаджеты и игры»), which stay as they are: those name the tag for an editor
  * looking at a list of 384 of them, where the qualifier earns its place. Here
- * nine of them stand side by side under the heading «Тема», the context does the
+ * ten of them stand side by side under the heading «Тема», the context does the
  * qualifying, and the long forms cost two extra rows of wrapping on a phone —
  * the filter burying the films it is supposed to find.
  */
@@ -77,6 +78,7 @@ export const FILM_TOPIC_LABELS: Record<FilmTopicKey, string> = {
   health: 'Здоровье',
   faith: 'Вера',
   gadgets: 'Гаджеты',
+  poznavalov: 'Познавалов',
 };
 
 /** Declaration order — the chip order, and the order a URL lists topics in. */
