@@ -345,7 +345,7 @@ od_test('and no redirect shadows the segment any more', !str_contains($redirects
 
 $topics = od_wp_film_topics();
 
-od_test('there are nine topics', count($topics) === 9);
+od_test('there are ten topics', count($topics) === 10);
 od_test('«Алкоголь» and «Табак» are among them, by the names the empty tags already carry', 'Алкоголь' === $topics['alcohol']['name'] && 'Табак' === $topics['tobacco']['name']);
 od_test('every topic key is a latin URL segment', [] === array_filter(array_keys($topics), static fn(string $k): bool => (bool) preg_match('~[^a-z-]~', $k)));
 od_test('no two topics share a name — the lookup falls back to the name', count($topics) === count(array_unique(array_column($topics, 'name'))));
