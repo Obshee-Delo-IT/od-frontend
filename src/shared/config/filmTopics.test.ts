@@ -10,7 +10,7 @@ import {
 } from './filmTopics';
 
 describe('FILM_TOPICS', () => {
-  it('is the nine subjects `tag-film-topics` creates', () => {
+  it('is the ten subjects `tag-film-topics` creates', () => {
     expect(FILM_TOPIC_KEYS).toEqual([
       'alcohol',
       'tobacco',
@@ -21,6 +21,7 @@ describe('FILM_TOPICS', () => {
       'health',
       'faith',
       'gadgets',
+      'poznavalov',
     ]);
   });
 
