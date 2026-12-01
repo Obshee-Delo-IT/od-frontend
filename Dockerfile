@@ -4,7 +4,7 @@
 # way through with `getaddrinfo EAI_AGAIN`, reproducibly, on a machine whose DNS
 # is otherwise fine (measured 2026-08-21: a single `getent` inside the same
 # sandbox resolves, `--network host` does not help). glibc handles it.
-FROM node:22.16.0-slim AS base
+FROM node:22.23.5-slim AS base
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 RUN corepack enable pnpm && corepack use pnpm@11.3.0
