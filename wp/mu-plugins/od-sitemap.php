@@ -8,8 +8,8 @@
  * `wp/mu-plugins/od-sitemap.php` in the frontend repo — edit there, `scp` here.
  *
  * **PHP 7.4 syntax only**, for the reason `od-regions.php` states at length: an
- * mu-plugin loads on every site request, and od-dev serves the site on
- * `apache2handler` PHP 7.4.33. No `str_contains`, no `match`, no `?->`.
+ * mu-plugin loads on every site request, and a site's web PHP can be 7.4.
+ * No `str_contains`, no `match`, no `?->`.
  *
  * ---------------------------------------------------------------------------
  *

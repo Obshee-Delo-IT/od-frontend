@@ -18,7 +18,7 @@
  * are 3∶4. A post has exactly one featured image, and `core/post-featured-image`
  * knows only that one — so the portrait cover has to come from postmeta, and the
  * only way to read postmeta inside a query loop without writing a block is the
- * Block Bindings API (WordPress 6.5+; od-dev runs 6.8.8).
+ * Block Bindings API (WordPress 6.5+).
  *
  * Bindings read a *registered* meta key, and ACF's own fields are not registered
  * — `get_registered_meta_keys( 'post', 'post' )` lists one key on this site, and

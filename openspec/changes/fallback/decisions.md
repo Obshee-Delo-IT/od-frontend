@@ -19,7 +19,7 @@ routes land, and unsetting `WP_LEGACY_BASE` returns the site to today's behaviou
 
 - **Options considered:**
   1. Live production `https://obshee-delo.ru` now, frozen copy later by env swap.
-  2. `od-dev.tmweb.ru` — the only host with REST on, and the only one with ssh access.
+  2. `od-dev.tmweb.ru` — the only host with REST on.
   3. Block the change until the frozen copy is stood up (what `docs/legacy-page-fallback.md:93` calls
      "the blocking one").
 - **Chosen:** (1). od-dev is a *migrated-to-Gutenberg* copy — 0 cmsms shortcodes where prod has 34–90

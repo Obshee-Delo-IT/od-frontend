@@ -42,8 +42,8 @@
  *
  * **The PHP here is deliberately old-fashioned** — no short array syntax on the
  * outer arrays, no arrow functions, no typed returns. An mu-plugin loads on
- * every request, and prod's site PHP is still 7.x (`mod_php7`), where newer
- * syntax is a parse error that would take the whole site down.
+ * every request, and a site's PHP may still be 7.x, where newer syntax is a
+ * parse error that would take the whole site down.
  *
  * @package od-frontend
  */

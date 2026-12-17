@@ -5732,8 +5732,8 @@ function od_pages_film_watch_links(string $content, int $_termId = 0, array $acf
  * values as one array argument. The tag and the attachment are resolved once,
  * before the loop; a film's own ACF values cannot be.
  *
- * ⚠️ **`title` needs WordPress 5.7 and production runs 5.5.5.** The query var did
- * not exist before then, so 5.5 ignores it, `get_posts()` returns the two newest
+ * ⚠️ **`title` needs WordPress 5.7.** The query var did not exist before then,
+ * so an older core ignores it, `get_posts()` returns the two newest
  * records of that type and the runner refuses the entry rather than writing to the
  * wrong one — a warning, not damage, but the entry does nothing there. Address a
  * record by `path` where it matters on production; the slug is a valid address

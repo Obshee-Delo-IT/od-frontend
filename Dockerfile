@@ -62,10 +62,9 @@ ENV METRICA_COUNTER_ID=$METRICA_COUNTER_ID
 #
 # **Why a secret mount and not an ARG.** A build arg is recorded in the build's
 # `frontendAttrs`, and `docker/build-push-action@v6` uploads that record as a
-# workflow artifact by default — on this public repo that published the od-stage
-# application password, in cleartext, on every push to `main` until 2026-08-23.
-# `provenance: false` closes a different channel and did not help; the value was
-# also inside an SLSA predicate embedded in the same bundle. A secret mount
+# workflow artifact by default — on a public repo that publishes the credential
+# in cleartext. `provenance: false` closes a different channel and does not help;
+# the value is also inside an SLSA predicate embedded in the same bundle. A secret mount
 # exists only for the lifetime of this RUN: no attestation, no build record, no
 # layer, nothing to leave out of `runner`.
 #

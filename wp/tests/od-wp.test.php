@@ -176,7 +176,7 @@ od_test('the «match nothing» placeholder is not a term', [] === od_wp_branch_q
 
 /* ------------------ the second page two regions have on production --------- */
 
-$withContacts = $empty . '<p>Баранова Ольга Владимировна</p><p>8-900-000-00-97</p><p>p78xxxxxxxxxxxxxxxxxxxxx@yandex.ru</p>';
+$withContacts = $empty . '<p>Баранова Ольга Владимировна</p><p>8-900-000-00-97</p><p>p77xxxxxxxxxxxxxxxxxxxxx@yandex.ru</p>';
 
 od_test('the kept page takes the duplicate\'s body when only the duplicate states a contact', od_wp_branch_takes_over($empty, $withContacts));
 // Idempotency, and the whole reason the check is on the *content* rather than on
