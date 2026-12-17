@@ -32,7 +32,7 @@ const WP_INTERNAL = /^\/(?:wp-content|wp-includes|wp-admin)(?:\/|$)|\.php$/i;
  * page, each one — theme assets old pages still reference, and scanners probing
  * `/wp-admin/`, `/xmlrpc.php` and the like — rendered a 404 page that ISR then
  * stored as a page of its own, ~7 files per URL; they were ~40 % of what piled
- * up on the VPS disk (servers-agent 2026-09-25-od-vps-disk-full-next-rce).
+ * up on the host disk.
  * Answering here never reaches the renderer.
  */
 export const wordpressPath = (pathname: string): 'upload' | 'other' | null =>

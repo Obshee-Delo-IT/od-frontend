@@ -117,8 +117,8 @@ jobs:
           # and footer for the hour of `revalidate = 3600`. They must never be
           # build-args: buildx records those in `frontendAttrs`, which is
           # uploaded as a `.dockerbuild` workflow artifact, and this repo is
-          # public. That published the od-stage application password on every
-          # push to `main` until 2026-08-23. A secret mount is recorded nowhere.
+          # public, so a build-arg credential is a published credential. A
+          # secret mount is recorded nowhere.
           secrets: |
             wp_user=${{ inputs.tier == 'prod' && secrets.WP_USER_PROD || secrets.WP_USER }}
             wp_password=${{ inputs.tier == 'prod' && secrets.WP_PASSWORD_PROD || secrets.WP_PASSWORD }}

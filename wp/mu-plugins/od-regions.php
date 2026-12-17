@@ -7,10 +7,9 @@
  * Install at `wp-content/mu-plugins/od-regions.php`. The canonical copy is
  * `wp/mu-plugins/od-regions.php` in the frontend repo — edit there, `scp` here.
  *
- * **PHP 7.4 syntax only.** An mu-plugin loads on every *site* request, and
- * od-dev — where this is installed and tested first — serves the site with
- * `apache2handler` PHP **7.4.33** (its CLI is 8.2.32, production's mu-plugin
- * runtime is 8.2). Anything newer than 7.4 here is a parse error that takes the
+ * **PHP 7.4 syntax only.** An mu-plugin loads on every *site* request, and a
+ * site's web PHP can be older than its CLI — the install this is tested on first
+ * serves the site on 7.4. Anything newer than 7.4 here is a parse error that takes the
  * whole site down the moment WordPress loads: no `str_contains`, no
  * `str_starts_with`, no `match`, no constructor promotion, no `?->`, no enums,
  * no `readonly`. Arrow functions, typed properties, `??=` and spread-in-arrays

@@ -13,12 +13,10 @@
  * nonce gate, and the one query built from `$_POST` binds its filter instead of
  * interpolating it.
  *
- * Both were live holes on od-stage. `get_posts_pages()` concatenated
- * `$_POST['tag']` into a `LIKE` clause — passing that string to `$wpdb->prepare()`
- * escapes the *arguments*, never SQL text already inside the query — and no
- * handler checked a capability at all, so `admin-ajax.php` ran the site-wide
- * content rewrites for any logged-in Subscriber. Neither failure is visible from
- * the admin screen, which is why they are asserted here.
+ * Passing an already-interpolated string to `$wpdb->prepare()` escapes the
+ * *arguments*, never SQL text already inside the query, and `admin-ajax.php`
+ * never sees the capability an admin menu page was registered with. Neither
+ * failure is visible from the admin screen, which is why both are asserted here.
  *
  * @package od-frontend
  */

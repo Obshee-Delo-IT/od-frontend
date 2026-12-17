@@ -113,9 +113,8 @@ const nextConfig: NextConfig = {
     // Pages and fetch responses regenerated at runtime stay in the in-memory
     // LRU below instead of being written to disk. On disk nothing is ever
     // evicted: every URL a crawler or scanner asked for once stayed forever —
-    // ~5 GB/day of fetch-cache plus GBs of ISR output inside the container, and
-    // the 40 GB VPS disk filled up (servers-agent 2026-09-25-od-vps-disk-full-
-    // next-rce). Measured: almost nothing was ever read back from disk, so the
+    // gigabytes a day of fetch-cache and ISR output inside the container, until
+    // the host disk filled up. Measured: almost nothing was ever read back from disk, so the
     // disk copy bought no hit rate. Pages prerendered at build are still read
     // from disk. Cost: a cold cache after every restart/deploy.
     isrFlushToDisk: false,

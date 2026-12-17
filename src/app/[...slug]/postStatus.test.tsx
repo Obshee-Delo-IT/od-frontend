@@ -5,16 +5,13 @@ import { FilmPage } from '@/modules/Video/FilmPage';
 /**
  * The catch-all's numeric branch only serves published posts.
  *
- * Every WP request is signed with the `od-frontend` application password, and
- * that account is an administrator. WordPress's *single-item* post route takes
- * no `status` argument — unlike the collection route, which defaults to
- * `publish` — so `check_read_permission()` falls through to
- * `current_user_can('read_post')` and returns drafts, pending, private and
- * future-dated posts in full. Before the guard in `resolvePostKind` that meant
- * `/<id>/` published anything an editor had not: on od-stage 2026-08-22,
- * `https://new.obshee-delo.ru/73790/` answered 200 with a draft's title in
- * `<title>` and its body in the page, to an anonymous request. Ids are
- * sequential, so the exposed set was enumerable by diffing against the sitemap.
+ * Every WP request is signed with an application password, so WordPress answers
+ * as that account. Its *single-item* post route takes no `status` argument —
+ * unlike the collection route, which defaults to `publish` — so
+ * `check_read_permission()` falls through to `current_user_can('read_post')`
+ * and, for an account that may read them, returns drafts, pending, private and
+ * future-dated posts in full. Without the guard in `resolvePostKind`, `/<id>/`
+ * would publish anything an editor had not.
  *
  * Each test uses a **distinct id**: `resolvePostKind` runs through React's
  * `cache()`, which memoises per call site, so a reused id would serve one test

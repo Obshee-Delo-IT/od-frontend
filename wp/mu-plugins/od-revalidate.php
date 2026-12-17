@@ -36,9 +36,9 @@
  *   wp od-revalidate wp                  everything the frontend fetched
  *
  * **The PHP here is deliberately old-fashioned** — no typed properties, no
- * `str_starts_with`, no `void` returns. One file has to run on both installs,
- * and prod is WordPress 5.5.5 on PHP 7.x (`mod_php7`), where 7.4+ syntax is a
- * parse error that would take the whole site down as soon as this file loads.
+ * `str_starts_with`, no `void` returns. One file has to run on every install,
+ * including ones whose site PHP is 7.x, where newer syntax is a parse error that
+ * would take the whole site down as soon as this file loads.
  *
  * @package od-frontend
  */
@@ -103,7 +103,7 @@ final class OD_Revalidate {
 		// `transition_post_status`, which has existed since WP 2.3 and hands over
 		// both the new and the old status — the two facts the draft rule below
 		// needs. `wp_after_insert_post` would read better but arrived in 5.6, and
-		// **prod is pinned to 5.5.5**, where it would silently never fire; this
+		// **on WordPress 5.5**, where it would silently never fire; this
 		// hook also catches a scheduled post going live through cron, which
 		// `wp_after_insert_post` misses. Firing before terms and meta are written
 		// costs nothing here, because nothing is sent until `shutdown`.
@@ -145,7 +145,7 @@ final class OD_Revalidate {
 	 *
 	 * The second argument differs per hook and per WordPress version —
 	 * `deleted_post` passes the WP_Post, the trash hooks pass the previous status
-	 * as a string on 6.x and **nothing at all on 5.5.5** — hence the type check
+	 * as a string on 6.x and **nothing at all on 5.5** — hence the type check
 	 * rather than a signature that trusts it. After a permanent delete
 	 * `get_post()` can no longer answer, which is why the passed object wins.
 	 *
@@ -161,7 +161,7 @@ final class OD_Revalidate {
 		// Same rule as on_transition: a draft moving in and out of the bin was
 		// never on the site, so purging for it would only cost a warm cache. Only
 		// a 6.x trash hook says what the status used to be; on a permanent delete,
-		// or anywhere on 5.5.5, there is no way to tell and purging is the safe
+		// or anywhere on 5.5, there is no way to tell and purging is the safe
 		// side of the guess.
 		$previous_status = is_string( $context ) ? $context : null;
 		if ( null !== $previous_status && 'publish' !== $previous_status && 'publish' !== $post->post_status ) {
