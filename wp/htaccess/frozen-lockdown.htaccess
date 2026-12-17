@@ -1,0 +1,11 @@
+# BEGIN OD-frozen-lockdown
+# Top of the frozen copy's root .htaccess. No admin, no login form; admin-ajax
+# stays reachable for the anonymous front-end actions the old pages use.
+<IfModule mod_rewrite.c>
+	RewriteEngine On
+	RewriteRule ^wp-login\.php$ - [F,L]
+	RewriteCond %{REQUEST_URI} ^/wp-admin(/|$)
+	RewriteCond %{REQUEST_URI} !^/wp-admin/admin-ajax\.php$
+	RewriteRule ^ - [F,L]
+</IfModule>
+# END OD-frozen-lockdown
