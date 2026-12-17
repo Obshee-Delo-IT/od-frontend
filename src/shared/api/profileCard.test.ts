@@ -11,7 +11,7 @@ const LINKED = `<style type="text/css"></style><div class="wp-block-column">
 <p><strong>Координатор по городу Магнитогорску, практикующий психолог</strong><br />Образование: Педагог-психолог</p>
 <p><a href="tel:+7(904)818-08-69">+7(904)818-08-69</a></p>
 <p><a href="tel:+79000000106">+7(900)000-01-06</a></p>
-<p>E-mail: <a href="mailto:p69xxxxxxxxx@inbox.ru">p69xxxxxxxxx@inbox.ru</a></p>
+<p>E-mail: <a href="mailto:p68xxxxxxxxx@inbox.ru">p68xxxxxxxxx@inbox.ru</a></p>
 </div>`;
 
 /** Profile 72293 (Романуша Артем Александрович) — the same fields as plain text. */
@@ -35,7 +35,7 @@ describe('parseProfileBody', () => {
     expect(parseProfileBody(LINKED).contacts).toEqual([
       { kind: 'phone', href: 'tel:+7(904)818-08-69', label: '+7(904)818-08-69' },
       { kind: 'phone', href: 'tel:+79000000106', label: '+7(900)000-01-06' },
-      { kind: 'email', href: 'mailto:p69xxxxxxxxx@inbox.ru', label: 'p69xxxxxxxxx@inbox.ru' },
+      { kind: 'email', href: 'mailto:p68xxxxxxxxx@inbox.ru', label: 'p68xxxxxxxxx@inbox.ru' },
     ]);
   });
 

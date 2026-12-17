@@ -326,7 +326,7 @@ $appended = od_append_contact_links(
 od_test( 'the telegram handle is added as a link', str_contains( $appended, '<p><a href="https://t.me/paramon1302">@paramon1302</a></p>' ) );
 od_test( 'the VK page too', str_contains( $appended, '<p><a href="https://vk.com/id39335667">https://vk.com/id39335667</a></p>' ) );
 od_test( 'both land inside the paragraph block, not after it', strpos( $appended, 'paramon1302' ) < strrpos( $appended, '<!-- /wp:paragraph -->' ) );
-od_test( 'the contacts already there are untouched', str_contains( $appended, 'tel:+7(904)818-08-69' ) && str_contains( $appended, 'p69xxxxxxxxx@inbox.ru' ) );
+od_test( 'the contacts already there are untouched', str_contains( $appended, 'tel:+7(904)818-08-69' ) && str_contains( $appended, 'p68xxxxxxxxx@inbox.ru' ) );
 od_test( 'and so is the photo column', str_contains( $appended, 'wp:image' ) );
 od_test_idempotent(
 	'od_append_contact_links',
@@ -983,11 +983,11 @@ od_test(
 $kotov     = file_get_contents( __DIR__ . '/fixtures/profile-kotov.html' );
 $romanusha = file_get_contents( __DIR__ . '/fixtures/profile-romanusha.html' );
 
-od_test( 'the sweep fixture types its phone and its e-mail as plain text', str_contains( $kotov, 'тел. +7 (900) 000-01-02' ) && str_contains( $kotov, 'e-mail: p108xxx@mail.ru' ) );
+od_test( 'the sweep fixture types its phone and its e-mail as plain text', str_contains( $kotov, 'тел. +7 (900) 000-01-02' ) && str_contains( $kotov, 'e-mail: p106xxx@mail.ru' ) );
 
 $swept = od_pages_profile_contacts( $kotov );
 od_test( 'the phone becomes a link, label as typed', str_contains( $swept, 'тел. <a href="tel:+79000000102">+7 (900) 000-01-02</a> (Telegram, Whatsup)' ) );
-od_test( 'the e-mail becomes a mailto', str_contains( $swept, '<a href="mailto:p108xxx@mail.ru">p108xxx@mail.ru</a>' ) );
+od_test( 'the e-mail becomes a mailto', str_contains( $swept, '<a href="mailto:p106xxx@mail.ru">p106xxx@mail.ru</a>' ) );
 /* The record's photo is `…5d98c0aa-70e7-48f0-a8b3-2c569068839f-300x257.jpg`, which
    reads like an address to any pattern loose enough to catch a real one. */
 od_test( 'and a filename inside an attribute is never seen', 2 === substr_count( $swept, '5d98c0aa-70e7-48f0-a8b3-2c569068839f-300x257.jpg' ) && !str_contains( $swept, 'mailto:2c569068839f' ) );
@@ -1705,9 +1705,9 @@ od_test( 'branch card: a number on its own is', str_contains( (string) od_branch
    a *shape*, not a page: they were found by reading the finished accordion for
    lines that still carried a contact and asking why. */
 od_test( 'branch card: a bold label is a label', str_contains( (string) od_branch_contact_row( '<strong>Телефон</strong> +79046609271' ), 'tel:+79046609271' ) );
-od_test( 'branch card: so is a bold «почта»', str_contains( (string) od_branch_contact_row( '<strong>почта</strong> p84xxxxxxxxxx@mail.ru' ), 'mailto:p84xxxxxxxxxx@mail.ru' ) );
+od_test( 'branch card: so is a bold «почта»', str_contains( (string) od_branch_contact_row( '<strong>почта</strong> p83xxxxxxxxxx@mail.ru' ), 'mailto:p83xxxxxxxxxx@mail.ru' ) );
 /* Eleven lines write it with a Cyrillic Е, which is a different letter. */
-od_test( 'branch card: «Е-mail» is an e-mail', str_contains( (string) od_branch_contact_row( 'Е-mail p58xxxxxxx@mail.ru' ), 'mailto:p58xxxxxxx@mail.ru' ) );
+od_test( 'branch card: «Е-mail» is an e-mail', str_contains( (string) od_branch_contact_row( 'Е-mail p57xxxxxxx@mail.ru' ), 'mailto:p57xxxxxxx@mail.ru' ) );
 /* «Тел. 8-982-…, 8-929-…» is two ways to reach one person. */
 $pair = (string) od_branch_contact_row( 'Тел. 8-982-611-97-77, 8-929-221-19-99' );
 od_test( 'branch card: two numbers on one line are two rows', 2 === substr_count( $pair, 'od-contact--phone' ) / 2 && str_contains( $pair, 'tel:+79826119777' ) && str_contains( $pair, 'tel:+79292211999' ) );
@@ -1739,7 +1739,7 @@ od_test(
 od_test(
 	'branch card: an address linked through mail.ru\'s composer still links to the address',
 	str_contains(
-		(string) od_branch_contact_row( 'e-mail: <a class="maill" href="https://e.mail.ru/compose/?mailto=p53xxxxxxxxxxxxx@gmail.com" target="_blank">p10xxxx@gmail.com</a>' ),
+		(string) od_branch_contact_row( 'e-mail: <a class="maill" href="https://e.mail.ru/compose/?mailto=p52xxxxxxxxxxxxx@gmail.com" target="_blank">p10xxxx@gmail.com</a>' ),
 		'href="mailto:p10xxxx@gmail.com"'
 	)
 );
@@ -1757,7 +1757,7 @@ od_test( 'branch card: nor is a sentence with numbers in it', od_branch_compound
 /* One of the eight states the number without a label at all. */
 od_test(
 	'branch card: an unlabelled number counts when the line also states an address',
-	str_contains( (string) od_branch_compound_rows( 'г. Славянск на Кубани Щепина Татьяна +7 (918) 478-86-54 e-mail: p90xxxxxxxxx@list.ru' ), 'tel:+79184788654' )
+	str_contains( (string) od_branch_compound_rows( 'г. Славянск на Кубани Щепина Татьяна +7 (918) 478-86-54 e-mail: p89xxxxxxxxx@list.ru' ), 'tel:+79184788654' )
 );
 /* «тел. :+7(910)141-90-28 (МТС)» — the operator is not part of the number, and
    that row is the only phone `/contacts/nizegorodskaya/` states. */
