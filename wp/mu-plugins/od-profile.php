@@ -175,9 +175,8 @@ function od_profile_register() {
 	//
 	// Note it was **`cmsms-gutenberg-upgrade`** that put this key in REST, not
 	// `cmsms-content-composer` — that plugin registered no post meta at all, and
-	// the theme read this one with a bare `get_post_meta`. So this line is a
-	// duplicate registration today and the load-bearing one the moment the
-	// migrator is removed after cutover.
+	// the theme read this one with a bare `get_post_meta`. The migrator was
+	// removed on 2026-12-18, so this line is now the only registration.
 	register_post_meta(
 		'profile',
 		'cmsms_profile_subtitle',

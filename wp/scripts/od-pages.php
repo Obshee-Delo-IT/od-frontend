@@ -25,10 +25,10 @@
  * - **Volatile values are read out of the page, not hardcoded.** Attachment ids,
  *   upload paths and film post ids differ per environment; only prose and
  *   structure are written here.
- * - **Writes go through `$wpdb->update`.** `wp_update_post` fires
- *   `cmsms-gutenberg-upgrade`'s `save_post` hook, which deletes the
- *   `nvp_content_copy` meta that both a re-run of the migrator and
- *   `wp cmsms restore` depend on.
+ * - **Writes go through `$wpdb->update`.** Originally so that `wp_update_post`
+ *   would not fire the migrator's `save_post` hook, which deleted its
+ *   `nvp_content_copy` backups; the migrator is gone (2026-12-18) and the
+ *   direct write stays as it is.
  * - **Records are addressed by path**, never by id — ids differ per environment.
  *   A `profile` whose slug names someone else is addressed by exact title
  *   instead; see `OD_METODICHKI_COORDINATOR_HREF`.
