@@ -138,7 +138,7 @@ export const ogCardImage = (
  * spellings, stored everywhere in Punycode.
  *
  * It is not a redirect and not a second site: the live site's own navigation
- * mixes both hosts freely (see `src/shared/legacy/__fixtures__/team.html`), and
+ * mixes both hosts freely (`/team/` on the frozen copy is one), and
  * editors paste whichever one their browser showed them. So a body link to
  * `https://xn----9sbkcac6brh7h.xn--p1ai/materials/ppiz-zdorov-molodez/` names a
  * page *this* site serves, and left absolute it walks the visitor onto the old

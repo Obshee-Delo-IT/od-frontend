@@ -1,14 +1,27 @@
-import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { fixtureNames, LEGACY_FIXTURES, loadFixture, type LegacyFixtureName } from './__fixtures__/load';
 import { attributeEquals, findAttribute, findElementSpans, findTags, maskInertRegions } from './html';
 import { transformLegacyHtml } from './transformLegacyHtml';
 
 const LEGACY = 'https://obshee-delo.ru';
 const SITE = 'https://od.example';
 
-const run = (name: LegacyFixtureName) =>
-  transformLegacyHtml(loadFixture(name), { origin: LEGACY, path: LEGACY_FIXTURES[name].path, siteOrigin: SITE });
+/**
+ * The smallest page in the legacy theme's shape: the three chrome elements
+ * around `#middle`, a theme style, the Metrica counter, a canonical and an
+ * `og:url`. Three real captured pages stood here until 2026-12-18; the check
+ * against real markup is now `pnpm legacy:sweep`, over the whole frozen copy.
+ */
+const PAGE = [
+  '<html><head><title>Команда организации &#8212; Общее дело</title>',
+  `<link rel="canonical" href="${LEGACY}/team/"><meta property="og:url" content="${LEGACY}/team/">`,
+  '<style>p{margin:0}</style></head><body>',
+  '<header id="header">chrome</header><section id="middle"><p>content</p></section>',
+  '<section id="bottom">chrome</section><footer id="footer">chrome</footer>',
+  '<script src="https://mc.yandex.ru/metrika/tag.js"></script><script>ym(1, "init", {});</script>',
+  '</body></html>',
+].join('');
+
+const run = () => transformLegacyHtml(PAGE, { origin: LEGACY, path: '/team/', siteOrigin: SITE });
 
 const scriptSources = (html: string): Set<string> => {
   const mask = maskInertRegions(html);
@@ -21,8 +34,6 @@ const scriptSources = (html: string): Set<string> => {
   }
   return sources;
 };
-
-const countTags = (html: string, tag: string): number => findTags(maskInertRegions(html), tag).length;
 
 const anchorHrefs = (html: string): string[] => {
   const mask = maskInertRegions(html);
@@ -40,68 +51,6 @@ const baseHref = (html: string): string | null => {
 };
 
 describe('transformLegacyHtml — chrome removal (LCP-005)', () => {
-  it.each(fixtureNames)('removes all three chrome elements from %s', (name) => {
-    const { html } = run(name);
-    const mask = maskInertRegions(html);
-
-    expect(findElementSpans(mask, 'header').some((s) => attributeEquals(s.openTag, 'id', 'header'))).toBe(false);
-    expect(findElementSpans(mask, 'section').some((s) => attributeEquals(s.openTag, 'id', 'bottom'))).toBe(false);
-    expect(findElementSpans(mask, 'footer').some((s) => attributeEquals(s.openTag, 'id', 'footer'))).toBe(false);
-  });
-
-  it.each(fixtureNames)('keeps the content section of %s', (name) => {
-    const { html, boundaryMiss } = run(name);
-    expect(boundaryMiss).toBe(false);
-    expect(
-      findElementSpans(maskInertRegions(html), 'section').some((s) => attributeEquals(s.openTag, 'id', 'middle'))
-    ).toBe(true);
-  });
-
-  /**
-   * The load-bearing assertion of this whole change. Keeping only `#middle`
-   * would drop the 40-of-52 scripts that sit after `</footer>`, i.e. every
-   * `wp_footer` bootstrap — the interactivity the iframe exists to preserve.
-   */
-  it.each(fixtureNames)('loses no external script from %s except the counter', (name) => {
-    const source = loadFixture(name);
-    const { html } = run(name);
-
-    const lost = [...scriptSources(source)].filter((src) => !scriptSources(html).has(src));
-    expect(lost.filter((src) => !src.includes('mc.yandex.ru'))).toEqual([]);
-  });
-
-  it.each(fixtureNames)('keeps every stylesheet and inline style of %s', (name) => {
-    const source = loadFixture(name);
-    const { html } = run(name);
-
-    /** Live stylesheets — the four inside `<!--[if lte IE 9]>` do not count. */
-    const live = (doc: string) =>
-      findTags(maskInertRegions(doc), 'link').filter((tag) => attributeEquals(tag.text, 'rel', 'stylesheet')).length;
-    /** Every occurrence, conditional comments included, so none is lost either. */
-    const written = (doc: string) => (doc.match(/rel=['"]stylesheet/g) ?? []).length;
-
-    expect(live(html)).toBe(live(source));
-    expect(live(html)).toBe(26);
-    expect(written(html)).toBe(written(source));
-    expect(written(html)).toBe(30);
-
-    // `<head>` keeps all seven of its inline styles. The body has five more, of
-    // which two style the chrome and go with it — that is the removal working,
-    // not a loss. The eleventh is ours, appended last.
-    const headStyles = (doc: string) => countTags(doc.slice(0, doc.toLowerCase().indexOf('</head>')), 'style');
-    expect(headStyles(source)).toBe(7);
-    expect(headStyles(html)).toBe(7);
-    expect(countTags(source, 'style')).toBe(12);
-    expect(countTags(html, 'style')).toBe(11);
-  });
-
-  it.each(fixtureNames)('never returns an empty body for %s', (name) => {
-    const { html } = run(name);
-    const span = findElementSpans(maskInertRegions(html), 'body')[0];
-    expect(span).toBeDefined();
-    expect(html.slice(span.openTagEnd, span.closeTagStart).trim().length).toBeGreaterThan(1000);
-  });
-
   it('leaves an unbalanced chrome element in place rather than truncating', () => {
     const source = '<html><body><header id="header"><div>chrome<section id="middle">content</section></body></html>';
     const { html, unbalanced } = transformLegacyHtml(source, { origin: LEGACY, path: '/x/', siteOrigin: SITE });
@@ -161,8 +110,8 @@ describe('transformLegacyHtml — chrome removal (LCP-005)', () => {
 });
 
 describe('transformLegacyHtml — element-level strips (LCP-007)', () => {
-  it.each(fixtureNames)('removes the counter, canonical and og:url from %s', (name) => {
-    const { html } = run(name);
+  it('removes the counter, canonical and og:url', () => {
+    const { html } = run();
 
     expect(html).not.toMatch(/mc\.yandex\.ru/i);
     expect(html).not.toMatch(/\bym\(/);
@@ -172,18 +121,6 @@ describe('transformLegacyHtml — element-level strips (LCP-007)', () => {
     expect(findTags(maskInertRegions(html), 'meta').some((t) => attributeEquals(t.text, 'property', 'og:url'))).toBe(
       false
     );
-  });
-
-  it.each(fixtureNames)('removes every form action from %s', (name) => {
-    const source = loadFixture(name);
-    const { html } = run(name);
-    const withAction = (doc: string) =>
-      findTags(maskInertRegions(doc), 'form').filter((form) => findAttribute(form.text, 'action') !== null);
-
-    // The upstream page really does carry one — the theme's search form posts
-    // to the legacy origin — so the assertion below is not vacuous.
-    expect(withAction(source).length).toBeGreaterThan(0);
-    expect(withAction(html)).toEqual([]);
   });
 
   /**
@@ -237,13 +174,13 @@ describe('transformLegacyHtml — element-level strips (LCP-007)', () => {
 });
 
 describe('transformLegacyHtml — base element (LCP-006)', () => {
-  it.each(fixtureNames)('injects exactly one base, with no target, into %s', (name) => {
-    const { html } = run(name);
+  it('injects exactly one base, with no target', () => {
+    const { html } = run();
     const bases = findTags(maskInertRegions(html), 'base');
 
     expect(bases).toHaveLength(1);
     expect(findAttribute(bases[0].text, 'target')).toBeNull();
-    expect(baseHref(html)).toBe(`${LEGACY}${LEGACY_FIXTURES[name].path}`);
+    expect(baseHref(html)).toBe(`${LEGACY}/team/`);
   });
 
   it('replaces an upstream base rather than adding a second', () => {
@@ -255,84 +192,15 @@ describe('transformLegacyHtml — base element (LCP-006)', () => {
     expect(html).not.toContain('_top');
   });
 
-  it.each(fixtureNames)('leaves asset references in %s untouched, whatever their shape', (name) => {
-    const source = loadFixture(name);
-    const { html } = run(name);
-
-    // Counted on the transformed document: the base element is what resolves
-    // these, so rewriting any of them would be the bug.
-    const rooted = (doc: string) => (doc.match(/src="\/wp-content\//g) ?? []).length;
-    const srcsets = (doc: string) => (doc.match(/srcset=/g) ?? []).length;
-
-    expect(rooted(html)).toBe(rooted(source));
-    expect(srcsets(html)).toBe(srcsets(source));
-    expect(html).not.toContain(`${SITE}/wp-content/`);
-  });
-
-  it.each(fixtureNames)('is a fixed point over %s', (name) => {
-    const once = run(name).html;
-    const twice = transformLegacyHtml(once, {
-      origin: LEGACY,
-      path: LEGACY_FIXTURES[name].path,
-      siteOrigin: SITE,
-    }).html;
+  it('is a fixed point', () => {
+    const once = run().html;
+    const twice = transformLegacyHtml(once, { origin: LEGACY, path: '/team/', siteOrigin: SITE }).html;
 
     expect(twice).toBe(once);
   });
 });
 
 describe('transformLegacyHtml — navigation rewriting (LCP-011)', () => {
-  /**
-   * The invariant, asserted the way a browser would see it: resolve every
-   * emitted `href` against the document's own base URL and check that none of
-   * them lands on a legacy *page*.
-   */
-  it.each(fixtureNames)('leaves no anchor in %s resolving to a legacy page', (name) => {
-    const { html } = run(name);
-    const base = baseHref(html);
-    expect(base).not.toBeNull();
-
-    const self = new URL(base!);
-    const leaking = anchorHrefs(html)
-      .map((href) => {
-        try {
-          return new URL(href, base!);
-        } catch (_error) {
-          return null;
-        }
-      })
-      .filter((url): url is URL => url !== null)
-      .filter((url) => url.origin === LEGACY)
-      // Downloads are the deliberate exception, and a link that resolves to
-      // *this* document plus a fragment never leaves it — the injected handler
-      // scrolls it, and without scripting the browser does.
-      .filter((url) => !/^\/(?:wp-content|wp-includes|wp-json)\//i.test(url.pathname))
-      .filter((url) => !(url.pathname === self.pathname && url.search === self.search));
-
-    expect(leaking.map((url) => url.href)).toEqual([]);
-  });
-
-  /**
-   * Each capture carries exactly one `/wp-content/` link inside the footer,
-   * which leaves with the footer — so the content's own downloads are the
-   * source count minus one. `/materials/plakati/` is the page that matters: 33
-   * captured, 32 in the content, and every one of them must still address the
-   * legacy origin rather than ours, where it would 404.
-   */
-  it.each([
-    ['team', 1, 0],
-    ['plakati', 33, 32],
-    ['faq', 4, 3],
-  ] as const)('keeps the content downloads of %s on the legacy origin', (name, captured, kept) => {
-    const source = loadFixture(name);
-    const { html } = run(name);
-    const downloads = (doc: string) => anchorHrefs(doc).filter((href) => href.startsWith('/wp-content/'));
-
-    expect(downloads(source)).toHaveLength(captured);
-    expect(downloads(html)).toHaveLength(kept);
-    expect(html).not.toContain(`${SITE}/wp-content/`);
-  });
-
   it('rewrites every shape a page link can be written in', () => {
     const source = [
       '<html><body>',
@@ -439,19 +307,19 @@ describe('transformLegacyHtml — navigation rewriting (LCP-011)', () => {
 });
 
 describe('transformLegacyHtml — injected runtime (LCP-008)', () => {
-  it.each(fixtureNames)('appends exactly one runtime script to %s', (name) => {
-    const { html } = run(name);
+  it('appends exactly one runtime script', () => {
+    const { html } = run();
     expect(html.match(/data-od-legacy-runtime/g)).toHaveLength(1);
     expect(html.lastIndexOf('data-od-legacy-runtime')).toBeLessThan(html.lastIndexOf('</body>'));
   });
 
   it('carries no static overflow rule — suppression is the script\u2019s job', () => {
-    const { html } = run('team');
+    const { html } = run();
     expect(html).not.toMatch(/overflow-y:\s*hidden\s*!important/i);
   });
 
   it('emits a parseable script', () => {
-    const { html } = run('team');
+    const { html } = run();
     const span = findElementSpans(maskInertRegions(html), 'script')
       .filter((candidate) => candidate.openTag.includes('data-od-legacy-runtime'))
       .at(0);
@@ -473,8 +341,8 @@ describe('transformLegacyHtml — injected stylesheet', () => {
     return html.slice(span!.openTagEnd, span!.closeTagStart);
   };
 
-  it.each(fixtureNames)('appends exactly one stylesheet to %s, last in the document', (name) => {
-    const { html } = run(name);
+  it('appends exactly one stylesheet, last in the document', () => {
+    const { html } = run();
     expect(html.match(/data-od-legacy-style/g)).toHaveLength(1);
     expect(html.lastIndexOf('data-od-legacy-style')).toBeLessThan(html.lastIndexOf('</body>'));
     // Every one of the theme's own inline styles is upstream of it, which is
@@ -485,7 +353,7 @@ describe('transformLegacyHtml — injected stylesheet', () => {
 
   /** The header is gone, so its 130px of clearance is a strip of nothing. */
   it('zeroes the padding that cleared the removed header', () => {
-    expect(styleSource(run('team').html)).toContain('#middle{padding-top:0!important}');
+    expect(styleSource(run().html)).toContain('#middle{padding-top:0!important}');
   });
 
   /**
@@ -494,19 +362,19 @@ describe('transformLegacyHtml — injected stylesheet', () => {
    * курсе…» above an empty column.
    */
   it('hides the newsletter row, heading included', () => {
-    expect(styleSource(run('plakati').html)).toContain('.cmsms_row:has(.shortcode_wysija){display:none!important}');
+    expect(styleSource(run().html)).toContain('.cmsms_row:has(.shortcode_wysija){display:none!important}');
   });
 
   /**
-   * Ours is the only cookie notice on the page. Unconditional, so any fixture
-   * proves it — none of the three was captured with the bar in the markup.
+   * Ours is the only cookie notice on the page. Unconditional, so any page
+   * proves it.
    */
   it('hides the legacy cookie bar', () => {
-    expect(styleSource(run('faq').html)).toContain('#clearfy-cookie{display:none!important}');
+    expect(styleSource(run().html)).toContain('#clearfy-cookie{display:none!important}');
   });
 
   it('is added once, not once per pass', () => {
-    const once = run('team').html;
+    const once = run().html;
     const twice = transformLegacyHtml(once, { origin: LEGACY, path: '/team/', siteOrigin: SITE }).html;
     expect(twice.match(/data-od-legacy-style/g)).toHaveLength(1);
   });
@@ -514,13 +382,11 @@ describe('transformLegacyHtml — injected stylesheet', () => {
 
 describe('transformLegacyHtml — metadata (LPF-004)', () => {
   it('reads the title and decodes its entities', () => {
-    expect(run('team').title).toBe('Команда организации — Общее дело');
-    expect(run('plakati').title).toBe('Плакаты социальной рекламы — Общее дело');
-    expect(run('faq').title).toBe('Частые вопросы — Общее дело');
+    expect(run().title).toBe('Команда организации — Общее дело');
   });
 
-  it.each(fixtureNames)('reports no description for %s, which has none', (name) => {
-    expect(run(name).description).toBeNull();
+  it('reports no description for a page that has none', () => {
+    expect(run().description).toBeNull();
   });
 
   it('reads a description whichever order its attributes are in', () => {
@@ -538,99 +404,6 @@ describe('transformLegacyHtml — metadata (LPF-004)', () => {
 
     expect(title).toBeNull();
     expect(description).toBeNull();
-  });
-});
-
-/**
- * V18 — the golden check. A full HTML copy would be 270 KB of committed output
- * whose diffs are unreadable (the theme emits very long lines), so the snapshot
- * is a structural fingerprint plus a digest of the whole document: the digest
- * makes *any* byte change fail, and the fingerprint says which class of thing
- * moved.
- */
-describe('transformLegacyHtml — golden fingerprint (V18)', () => {
-  const fingerprint = (name: LegacyFixtureName) => {
-    const { html, title, description, boundaryMiss, unbalanced } = run(name);
-    const mask = maskInertRegions(html);
-    return {
-      digest: createHash('sha256').update(html).digest('hex').slice(0, 16),
-      bytes: html.length,
-      scripts: findElementSpans(mask, 'script').length,
-      externalScripts: scriptSources(html).size,
-      stylesheets: findTags(mask, 'link').filter((tag) => attributeEquals(tag.text, 'rel', 'stylesheet')).length,
-      inlineStyles: findElementSpans(mask, 'style').length,
-      anchors: anchorHrefs(html).length,
-      siteLinks: anchorHrefs(html).filter((href) => href.startsWith(SITE)).length,
-      downloads: anchorHrefs(html).filter((href) => href.startsWith('/wp-content/')).length,
-      bases: findTags(mask, 'base').length,
-      title,
-      description,
-      boundaryMiss,
-      unbalanced,
-    };
-  };
-
-  it('team', () => {
-    expect(fingerprint('team')).toMatchInlineSnapshot(`
-      {
-        "anchors": 17,
-        "bases": 1,
-        "boundaryMiss": false,
-        "bytes": 77007,
-        "description": null,
-        "digest": "f8c9de2ec732c7df",
-        "downloads": 0,
-        "externalScripts": 28,
-        "inlineStyles": 11,
-        "scripts": 46,
-        "siteLinks": 3,
-        "stylesheets": 26,
-        "title": "Команда организации — Общее дело",
-        "unbalanced": [],
-      }
-    `);
-  });
-
-  it('materials/plakati', () => {
-    expect(fingerprint('plakati')).toMatchInlineSnapshot(`
-      {
-        "anchors": 52,
-        "bases": 1,
-        "boundaryMiss": false,
-        "bytes": 119202,
-        "description": null,
-        "digest": "68eed627099321af",
-        "downloads": 32,
-        "externalScripts": 38,
-        "inlineStyles": 11,
-        "scripts": 58,
-        "siteLinks": 4,
-        "stylesheets": 26,
-        "title": "Плакаты социальной рекламы — Общее дело",
-        "unbalanced": [],
-      }
-    `);
-  });
-
-  it('faq', () => {
-    expect(fingerprint('faq')).toMatchInlineSnapshot(`
-      {
-        "anchors": 34,
-        "bases": 1,
-        "boundaryMiss": false,
-        "bytes": 89741,
-        "description": null,
-        "digest": "70962cb9f1e4eae9",
-        "downloads": 3,
-        "externalScripts": 35,
-        "inlineStyles": 11,
-        "scripts": 54,
-        "siteLinks": 1,
-        "stylesheets": 26,
-        "title": "Частые вопросы — Общее дело",
-        "unbalanced": [],
-      }
-    `);
   });
 });
 

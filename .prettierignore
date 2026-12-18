@@ -6,7 +6,6 @@ coverage
 # Reformatting them is editing them — the transform tests assert their measured
 # script counts and DOM boundaries. Re-capture, never reformat. (Prettier does
 # not merely reformat these: it fails on the theme's unclosed <li> markup.)
-src/shared/legacy/__fixtures__/*.html
 
 # OpenSpec planning artefacts are hand-wrapped prose with wide reference tables.
 # Prettier's table reflow pads every column to the widest cell, which turns a
