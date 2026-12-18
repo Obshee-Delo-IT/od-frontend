@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
  *
  * Not a secret and not the WordPress origin: `WP_BASE` is where content is
  * fetched from, this is where the site is *served*. They differ in every
- * environment, and getting them confused would publish `od-dev.tmweb.ru` URLs
+ * environment, and getting them confused would publish dev-host URLs
  * into a production sitemap.
  *
  * Defaults to production so a misconfigured deploy advertises the right host

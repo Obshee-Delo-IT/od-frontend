@@ -39,7 +39,7 @@ describe('jsonLdHtml', () => {
 describe('newsJsonLd', () => {
   it('addresses the post at the legacy `/<id>/`, not at WordPress’s own permalink', () => {
     // `mainEntityOfPage` is what tells a crawler which URL this markup is about;
-    // `post.link` would name the WP host (od.webtm.ru/74794/), which is the one
+    // `post.link` would name the WP host (wp-stage.example/74794/), which is the one
     // address this project spends A8 keeping visitors off.
     expect(newsJsonLd(NEWS)?.mainEntityOfPage).toBe(`${siteUrl}/74794/`);
   });

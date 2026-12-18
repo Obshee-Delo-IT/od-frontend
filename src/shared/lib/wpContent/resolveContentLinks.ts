@@ -21,7 +21,7 @@ const wpOrigin = wpBaseUrl.replace(/\/+$/, '');
  *
  * WordPress renders **absolute** hrefs: dynamic blocks (`wp:query`, which 86 of
  * od-dev's 170 pages carry, ~80 of them the regional `/contacts/*` template)
- * emit `href="https://od-dev.tmweb.ru/<id>/"`, and editors paste the same shape
+ * emit `href="https://<wp-host>/<id>/"`, and editors paste the same shape
  * by hand. Left alone every one of them navigates the visitor off the frontend
  * and onto the CMS — on production, onto the old site. `resolveContentAssets`
  * already does the equivalent for `<img>`; this is its half for `<a>`.

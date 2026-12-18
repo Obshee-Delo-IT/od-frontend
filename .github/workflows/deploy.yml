@@ -9,7 +9,7 @@ name: deploy
 # repository variables, a Coolify application, and a build of its own.
 #
 # `stage` runs from `ci.yml` on every push to `main`. `prod` is dispatched by
-# hand: before cutover it serves https://prod.obshee-delo.ru for verification,
+# hand: before cutover it serves a verification host,
 # after cutover it is the apex, and neither is a thing to redeploy by accident.
 # A dispatch skips the `ci` gate — it builds the commit at the tip of the branch
 # it is dispatched on, which on `main` has already been through it.
@@ -41,7 +41,8 @@ jobs:
 
     env:
       IMAGE: ghcr.io/obshee-delo-it/od-frontend
-      COOLIFY: https://coolify.obshee-delo.ru/api/v1
+      COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+      COOLIFY: ${{ vars.COOLIFY_URL }}/api/v1
       # A tier's three build-time values and its application. Empty is fatal —
       # see the guard below, which exists because GitHub's `&&/||` returns the
       # right-hand side for an *empty* variable just as it does for a missing
@@ -61,7 +62,7 @@ jobs:
       - name: Check the tier is configured
         run: |
           set -euo pipefail
-          for v in WP_BASE SITE_URL WP_MEDIA_CDN APP; do
+          for v in WP_BASE SITE_URL WP_MEDIA_CDN APP COOLIFY_URL; do
             if [ -z "${!v}" ]; then
               echo "::error::${{ inputs.tier }}: $v resolves to nothing — add the tier's repository variable"
               exit 1
@@ -152,7 +153,7 @@ jobs:
           # (`images.remotePatterns`, canonicals), so a bare `<sha>` let the
           # stage build of a commit overwrite its prod build. That happened on
           # 2026-09-14 — prod ran a stage image whose `remotePatterns` named
-          # `od.webtm.ru`, and every `/_next/image` of a `wp.obshee-delo.ru`
+          # the stage WordPress host, and every `/_next/image` of a production
           # upload answered 400.
           api -X PATCH "$COOLIFY/applications/$APP" \
             -d '{"docker_registry_image_tag":"${{ inputs.tier }}-${{ github.sha }}"}' > /dev/null
@@ -169,5 +170,5 @@ jobs:
             esac
             sleep 10
           done
-          echo "still $status after 10 min — check https://coolify.obshee-delo.ru"
+          echo "still $status after 10 min — check the Coolify dashboard"
           exit 1

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { toInternalHref } from './toInternalHref';
 
-const ORIGINS = ['https://od-dev.tmweb.ru', 'https://obshee-delo.ru'];
+const ORIGINS = ['https://wp-dev.example', 'https://obshee-delo.ru'];
 
 describe('toInternalHref', () => {
   it('strips the WordPress origin so nav links stay on this site', () => {
-    expect(toInternalHref('https://od-dev.tmweb.ru/video/', ORIGINS)).toBe('/video/');
+    expect(toInternalHref('https://wp-dev.example/video/', ORIGINS)).toBe('/video/');
   });
 
   it('strips our own public origin too', () => {
@@ -13,7 +13,7 @@ describe('toInternalHref', () => {
   });
 
   it('keeps query and hash', () => {
-    expect(toInternalHref('https://od-dev.tmweb.ru/news/?category=articles#top', ORIGINS)).toBe(
+    expect(toInternalHref('https://wp-dev.example/news/?category=articles#top', ORIGINS)).toBe(
       '/news/?category=articles#top'
     );
   });
@@ -29,14 +29,14 @@ describe('toInternalHref', () => {
   });
 
   it('matches on origin, not on a prefix of the host', () => {
-    expect(toInternalHref('https://od-dev.tmweb.ru.evil.test/phish/', ORIGINS)).toBe(
-      'https://od-dev.tmweb.ru.evil.test/phish/'
+    expect(toInternalHref('https://wp-dev.example.evil.test/phish/', ORIGINS)).toBe(
+      'https://wp-dev.example.evil.test/phish/'
     );
   });
 
   it('survives an empty or unparseable origin list', () => {
-    expect(toInternalHref('https://od-dev.tmweb.ru/video/', [])).toBe('https://od-dev.tmweb.ru/video/');
-    expect(toInternalHref('https://od-dev.tmweb.ru/video/', ['', 'not a url'])).toBe('https://od-dev.tmweb.ru/video/');
+    expect(toInternalHref('https://wp-dev.example/video/', [])).toBe('https://wp-dev.example/video/');
+    expect(toInternalHref('https://wp-dev.example/video/', ['', 'not a url'])).toBe('https://wp-dev.example/video/');
   });
 
   it('returns the input when it is empty', () => {

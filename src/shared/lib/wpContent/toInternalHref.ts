@@ -3,7 +3,7 @@
  *
  * WP stores main-navigation items — and every link a dynamic block renders, and
  * most links an editor pastes into a body — as **absolute** URLs against its own
- * origin (`https://od-dev.tmweb.ru/video/`). Rendered as-is, every click walks
+ * origin (`https://<wp-host>/video/`). Rendered as-is, every click walks
  * the visitor off the frontend and onto the WordPress host, which on prod is the
  * old site. Editors also mix in relative paths (`/materials/`) and genuinely
  * external destinations (`https://pro.obshee-delo.ru`), so this only strips the
