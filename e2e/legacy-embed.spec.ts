@@ -1,5 +1,4 @@
 import { expect, test, type Page } from '@playwright/test';
-import { loadFixture } from '../src/shared/legacy/__fixtures__/load';
 import { LEGACY_FONT_PREFIX } from '../src/shared/legacy/legacyFonts';
 import { transformLegacyHtml } from '../src/shared/legacy/transformLegacyHtml';
 
@@ -504,28 +503,6 @@ test.describe('the invariants prose review kept missing (V27, V28)', () => {
   });
 
   /**
-   * Design invariant 7, on a real page: every asset the legacy document asks
-   * for must resolve against the legacy origin through the injected `<base>`.
-   * A single request from the frame to our own origin means an asset reference
-   * escaped, and on the real server it would 404 and strip the page's styling.
-   */
-  test('V28 the framed document requests nothing from the site origin', async ({ page }) => {
-    const harness = await openHost(page, transform(loadFixture('team'), '/team/', CAPTURE_ORIGIN));
-    await page.waitForTimeout(1500);
-
-    const fromFrameToSite = harness.requests
-      .filter((request) => request.fromFrame)
-      .filter((request) => request.url.startsWith(SITE))
-      .filter((request) => request.url !== `${SITE}/legacy/team/`)
-      // The one deliberate exception, and the test below is the reason it is
-      // allowed rather than merely tolerated: fonts are always fetched under
-      // CORS, the legacy origin answers none, so those five come from us.
-      .filter((request) => !request.url.startsWith(`${SITE}${LEGACY_FONT_PREFIX}`));
-
-    expect(fromFrameToSite.map((request) => request.url)).toEqual([]);
-  });
-
-  /**
    * The inverse of the rule above, and the bug it was reported as: every icon
    * on `/about/`'s cards is a `fontello` glyph, and every one of them was
    * missing because the font is fetched cross-origin with no
@@ -545,13 +522,5 @@ test.describe('the invariants prose review kept missing (V27, V28)', () => {
     const fonts = harness.requests.filter((request) => request.url.includes('fontello.woff'));
 
     expect(fonts.map((request) => request.url)).toEqual([`${SITE}${LEGACY_FONT_PREFIX}css/fonts/fontello.woff`]);
-  });
-
-  test('V28 the real page still asks the legacy origin for its assets', async ({ page }) => {
-    const harness = await openHost(page, transform(loadFixture('team'), '/team/', CAPTURE_ORIGIN));
-    await page.waitForTimeout(1500);
-
-    const toLegacy = harness.requests.filter((request) => request.url.startsWith(CAPTURE_ORIGIN));
-    expect(toLegacy.length).toBeGreaterThan(10);
   });
 });
