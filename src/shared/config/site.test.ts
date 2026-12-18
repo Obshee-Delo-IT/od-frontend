@@ -75,7 +75,7 @@ describe('resolveCanonicalRedirect', () => {
    * redirected every non-canonical host would restart-loop the application.
    */
   it('never touches the health check, the fallback host or a preview host', () => {
-    for (const host of ['localhost:3000', '127.0.0.1:3000', 'prod.obshee-delo.ru', 'new.obshee-delo.ru']) {
+    for (const host of ['localhost:3000', '127.0.0.1:3000', 'preview.example', 'stage.example']) {
       expect(resolveCanonicalRedirect(host, '/health/')).toBeNull();
     }
   });

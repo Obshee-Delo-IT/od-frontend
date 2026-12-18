@@ -68,7 +68,7 @@ function get_the_title($post): string
 
 function get_permalink($post): string
 {
-    return 'https://od-dev.tmweb.ru/contacts/' . $post->post_name . '/';
+    return 'https://wp-dev.example/contacts/' . $post->post_name . '/';
 }
 
 /** `od_regions_card()` is handed the body; the parse is WordPress's job. */
@@ -117,12 +117,12 @@ require __DIR__ . '/../mu-plugins/od-regions.php';
 $regions = [
     [
         'title' => 'Центральный Аппарат',
-        'permalink' => 'https://od-dev.tmweb.ru/contacts/moscow/',
+        'permalink' => 'https://wp-dev.example/contacts/moscow/',
         'card' => '<div class="wp-block-group od-branch">CARD</div>',
     ],
     [
         'title' => 'Амурская область',
-        'permalink' => 'https://od-dev.tmweb.ru/contacts/amurskaya/',
+        'permalink' => 'https://wp-dev.example/contacts/amurskaya/',
         'card' => '<div class="wp-block-group od-branch">AMUR</div>',
     ],
 ];
@@ -141,7 +141,7 @@ od_test(
     false !== strpos(
         $html,
         '<a class="wp-block-button__link wp-element-button od-region__link"'
-            . ' href="https://od-dev.tmweb.ru/contacts/amurskaya/">Страница отделения</a>'
+            . ' href="https://wp-dev.example/contacts/amurskaya/">Страница отделения</a>'
     )
 );
 od_test('the link is a filled core button, so gutenberg.css already styles it', 2 === substr_count($html, 'wp-block-button__link wp-element-button'));
@@ -159,18 +159,18 @@ od_test('an empty list renders nothing at all, not an empty wrapper', '' === od_
 // -- a region with no card: `/contacts/sverdlovskaya/` -----------------------
 
 $bare = od_regions_html([
-    ['title' => 'Свердловская область и УрФО', 'permalink' => 'https://od-dev.tmweb.ru/contacts/sverdlovskaya/', 'card' => ''],
+    ['title' => 'Свердловская область и УрФО', 'permalink' => 'https://wp-dev.example/contacts/sverdlovskaya/', 'card' => ''],
 ]);
 
 od_test('a region with no card still renders its disclosure', 1 === substr_count($bare, '<details class="wp-block-details od-region">'));
 od_test('with its summary', false !== strpos($bare, '<summary>Свердловская область и УрФО</summary>'));
-od_test('and its link', false !== strpos($bare, 'href="https://od-dev.tmweb.ru/contacts/sverdlovskaya/"'));
+od_test('and its link', false !== strpos($bare, 'href="https://wp-dev.example/contacts/sverdlovskaya/"'));
 od_test('and no empty card in front of it', false !== strpos($bare, '<div class="od-region__body"><a class="wp-block-button__link'));
 
 // -- escaping ----------------------------------------------------------------
 
 $nasty = od_regions_html([
-    ['title' => 'Крым & «Севастополь» <script>', 'permalink' => 'https://od-dev.tmweb.ru/contacts/"onmouseover="x/', 'card' => ''],
+    ['title' => 'Крым & «Севастополь» <script>', 'permalink' => 'https://wp-dev.example/contacts/"onmouseover="x/', 'card' => ''],
 ]);
 
 od_test('a title is escaped', false !== strpos($nasty, 'Крым &amp; «Севастополь» &lt;script&gt;'));
@@ -234,7 +234,7 @@ $GLOBALS['od_extra_page'] = new WP_Post('Хабаровский край', 'khab
 $records = od_regions_records(529);
 od_test('the children plus the one page outside the tree', 2 === count($records));
 od_test('and that one takes its alphabetical place', 'Хабаровский край' === $records[1]['title']);
-od_test('each record carries the permalink', 'https://od-dev.tmweb.ru/contacts/amurskaya/' === $records[0]['permalink']);
+od_test('each record carries the permalink', 'https://wp-dev.example/contacts/amurskaya/' === $records[0]['permalink']);
 od_test('and the card lifted out of its own body', '<div class="wp-block-group od-branch">CARD</div>' === $records[0]['card']);
 od_test('a body with no card gives an empty one, not a warning', '' === $records[1]['card']);
 

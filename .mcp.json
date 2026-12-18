@@ -11,7 +11,7 @@
     },
     "coolify": {
       "type": "http",
-      "url": "https://coolify.obshee-delo.ru/mcp",
+      "url": "${COOLIFY_MCP_URL}/mcp",
       "headers": {
         "Authorization": "Bearer ${COOLIFY_MCP_TOKEN}"
       }

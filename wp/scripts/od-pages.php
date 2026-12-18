@@ -4,8 +4,8 @@
  *
  * Run it with WP-CLI, from the WordPress root:
  *
- *     wp --url=https://od-dev.tmweb.ru eval-file od-pages.php            # dry run
- *     wp --url=https://od-dev.tmweb.ru eval-file od-pages.php apply      # write
+ *     wp --url=<site-url> eval-file od-pages.php            # dry run
+ *     wp --url=<site-url> eval-file od-pages.php apply      # write
  *
  * Why a script and not the admin: od-dev's database never travels to
  * production. Production is converted from its own CMSMasters shortcodes by

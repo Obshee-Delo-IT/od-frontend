@@ -1114,7 +1114,7 @@ if (defined('WP_CLI') && WP_CLI) {
          *
          * ## EXAMPLES
          *
-         *     wp cmsms backup --url=https://od-dev.tmweb.ru
+         *     wp cmsms backup --url=<site-url>
          */
         public function backup() {
             global $wpdb;
@@ -1148,8 +1148,8 @@ if (defined('WP_CLI') && WP_CLI) {
          *
          * ## EXAMPLES
          *
-         *     wp cmsms migrate --post=57271 --dry-run --url=https://od-dev.tmweb.ru
-         *     wp cmsms migrate --url=https://od-dev.tmweb.ru
+         *     wp cmsms migrate --post=57271 --dry-run --url=<site-url>
+         *     wp cmsms migrate --url=<site-url>
          */
         public function migrate($args, $assoc_args) {
             $dry = !empty($assoc_args['dry-run']);
@@ -1208,7 +1208,7 @@ if (defined('WP_CLI') && WP_CLI) {
          *
          * ## EXAMPLES
          *
-         *     wp cmsms restore --post=57271 --url=https://od-dev.tmweb.ru
+         *     wp cmsms restore --post=57271 --url=<site-url>
          */
         public function restore($args, $assoc_args) {
             $dry = !empty($assoc_args['dry-run']);
@@ -1249,7 +1249,7 @@ if (defined('WP_CLI') && WP_CLI) {
          *
          * ## EXAMPLES
          *
-         *     wp cmsms dump 57271 --converted --url=https://od-dev.tmweb.ru
+         *     wp cmsms dump 57271 --converted --url=<site-url>
          */
         public function dump($args, $assoc_args) {
             $id = intval($args[0]);

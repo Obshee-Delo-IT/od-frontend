@@ -24,8 +24,18 @@ describe('<SimilarNews />', () => {
   it('links each item to its /<id>/ on this site', async () => {
     fetchSimilarNews.mockResolvedValue({
       data: [
-        { id: 74664, date: '2026-08-01T10:00:00', title: { rendered: 'Первая' }, link: 'https://od.webtm.ru/74664/' },
-        { id: 74665, date: '2026-08-02T10:00:00', title: { rendered: 'Вторая' }, link: 'https://od.webtm.ru/74665/' },
+        {
+          id: 74664,
+          date: '2026-08-01T10:00:00',
+          title: { rendered: 'Первая' },
+          link: 'https://wp-stage.example/74664/',
+        },
+        {
+          id: 74665,
+          date: '2026-08-02T10:00:00',
+          title: { rendered: 'Вторая' },
+          link: 'https://wp-stage.example/74665/',
+        },
       ],
     });
 

@@ -2,7 +2,7 @@
  * Regenerate `src/types/generated/wp-json-openapi.ts` from a WordPress install.
  *
  *   pnpm generate:types                                  # the host in redocly.yml
- *   pnpm generate:types -- --from https://od.webtm.ru    # another tier
+ *   pnpm generate:types -- --from https://<wp-origin>    # another tier
  *   pnpm generate:types -- --keep                        # leave the patched schema on disk
  *
  * A wrapper around `openapi-typescript` rather than a direct call, for three

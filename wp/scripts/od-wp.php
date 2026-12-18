@@ -3,8 +3,8 @@
  * od-wp.php — the WordPress-side data workstream D needs, everything that is not
  * a page's own markup.
  *
- *     wp --url=https://od-dev.tmweb.ru eval-file od-wp.php           # dry run, every task
- *     wp --url=https://od-dev.tmweb.ru eval-file od-wp.php apply     # write, every task
+ *     wp --url=<site-url> eval-file od-wp.php           # dry run, every task
+ *     wp --url=<site-url> eval-file od-wp.php apply     # write, every task
  *     wp eval-file od-wp.php apply untag-video-events                # one task only
  *
  * The task names are the keys of the `$tasks` map in the runner at the bottom.
@@ -936,7 +936,7 @@ function od_wp_rehost_url(string $url, string $home): ?string
  * **Why this exists.** The film worksheet was filled against od-dev and carried
  * onto od-stage by `pnpm film:remap`, which rewrites post ids — they differ per
  * environment — but not the URLs inside the cells. So ten films arrived on the
- * clone with a `poster_image_url` on `od-dev.tmweb.ru`, and `next/image`
+ * clone with a `poster_image_url` on the dev install, and `next/image`
  * allowlists this tier's `WP_BASE` and the media CDN, not another tier's host:
  * the плакат card rendered and its image 400ed. The same sheet promotes to
  * production, so this is a step of the promotion, not a one-off repair.

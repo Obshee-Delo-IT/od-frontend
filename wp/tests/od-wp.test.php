@@ -218,8 +218,8 @@ foreach ($miscategorised as $path => $categories) {
 
 /* ------------------ плакаты pointed back at this install's media ----------- */
 
-$home = 'https://od.webtm.ru';
-$dev = 'https://od-dev.tmweb.ru/wp-content/uploads/2023/01/%D0%9F%D0%BB%D0%B0%D0%BA%D0%B0%D1%82-A2.jpg';
+$home = 'https://wp-stage.example';
+$dev = 'https://wp-dev.example/wp-content/uploads/2023/01/%D0%9F%D0%BB%D0%B0%D0%BA%D0%B0%D1%82-A2.jpg';
 
 od_test('another tier\'s upload is rehosted', od_wp_rehost_url($dev, $home) === $home . '/wp-content/uploads/2023/01/%D0%9F%D0%BB%D0%B0%D0%BA%D0%B0%D1%82-A2.jpg');
 // The filenames are Cyrillic; re-encoding one turns a working URL into a 404.
@@ -408,7 +408,7 @@ od_test('the two dead links strip-footer-links removed are not authored back in'
    prevent: it was authored on od-stage, and od-stage's host and attachment id
    are meaningless anywhere else. */
 $bodies = implode('', $widgets);
-od_test('no origin is stored — %HOME% is filled at write time', !str_contains($bodies, 'od.webtm.ru') && !str_contains($bodies, '//obshee-delo.ru'));
+od_test('no origin is stored — %HOME% is filled at write time', !str_contains($bodies, 'wp-stage.example') && !str_contains($bodies, '//obshee-delo.ru'));
 od_test('no attachment id travels with the logo', !str_contains($bodies, '80413'));
 od_test('%HOME% appears only where an upload is addressed', substr_count($bodies, '%HOME%') === substr_count($bodies, '%HOME%/wp-content/'));
 
