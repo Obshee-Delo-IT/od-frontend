@@ -77,6 +77,37 @@ describe('the numeric branch declines unpublished posts', () => {
   });
 });
 
+/**
+ * A `notFound()` is cached for the route's `revalidate` window and replaces a
+ * good page on revalidation; a thrown error is not stored at all. So only a
+ * definite answer may 404 — an outage has to throw.
+ */
+describe('the numeric branch 404s only on a definite answer', () => {
+  const status = (code: number) =>
+    new Response('{}', { status: code, headers: { 'Content-Type': 'application/json' } });
+
+  it.each([404, 403])('404s when WordPress answers %i', async (code) => {
+    const id = `9200${code}`;
+    wpFetch.mockResolvedValue(status(code));
+
+    await expect(render(id)).rejects.toBeInstanceOf(NotFound);
+  });
+
+  it.each([500, 502, 503, 429, 401])('throws, rather than 404ing, on a %i', async (code) => {
+    const id = `9300${code}`;
+    wpFetch.mockResolvedValue(status(code));
+
+    await expect(render(id)).rejects.not.toBeInstanceOf(NotFound);
+    await expect(metadata(id)).rejects.not.toBeInstanceOf(NotFound);
+  });
+
+  it('throws when WordPress is unreachable', async () => {
+    wpFetch.mockRejectedValue(new TypeError('fetch failed'));
+
+    await expect(render('94001')).rejects.toBeInstanceOf(TypeError);
+  });
+});
+
 describe('the numeric branch still serves published posts', () => {
   it('renders an article', async () => {
     wpFetch.mockResolvedValue(post(91003, 'publish'));

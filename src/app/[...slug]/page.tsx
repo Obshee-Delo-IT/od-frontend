@@ -97,11 +97,24 @@ const nativeWpPath = (slug: string[] | undefined): string | null => {
  * guard below any such post would render publicly at its bare `/<id>/`, and
  * `revalidate = 3600` would then cache it. This is the one gate both the page
  * and `generateMetadata` pass through.
+ *
+ * **Only a definite answer is `null`.** `notFound()` is a render like any other
+ * under ISR: Next stores the 404 for the full `revalidate` window, and a
+ * background revalidation that hits it *replaces* a good cached page. A thrown
+ * error is never stored — the visitor gets an uncached 500, a revalidation keeps
+ * serving the previous page and retries (`server/response-cache/index.js`,
+ * `retainPreviousCacheEntry`). So 404 (no such post) and 403 (exists, not
+ * readable) mean «not found»; everything else — a 5xx, a 429, a WAF page
+ * (`wpFetch` turns it into a 502), a 401 from a broken application password —
+ * throws, and a network failure already does.
  */
 const resolvePostKind = cache(async (id: string): Promise<'film' | 'news' | null> => {
   const res = await wpFetch(`/wp/v2/posts/${id}?_fields=id,format,status`, wpCache([WP_TAGS.posts, postTag(id)]));
-  if (!res.ok) {
+  if (res.status === 404 || res.status === 403) {
     return null;
+  }
+  if (!res.ok) {
+    throw new Error(`[resolvePostKind] WordPress answered ${res.status} ${res.statusText} for post ${id}`);
   }
   const post = (await res.json()) as { id?: number; format?: string; status?: string } | null;
   if (!post?.id || post.status !== 'publish') {
