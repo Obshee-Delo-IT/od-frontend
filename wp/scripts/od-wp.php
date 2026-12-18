@@ -332,9 +332,8 @@ function od_wp_profiles(): array
  * Renames the pages in {@see od_wp_page_titles()} that do not already carry
  * their title.
  *
- * Through `$wpdb->update`, not `wp_update_post`, for the reason `od-pages.php`
- * gives: the latter fires `cmsms-gutenberg-upgrade`'s `save_post` hook, which
- * deletes the `nvp_content_copy` the migrator and `wp cmsms restore` both need.
+ * Through `$wpdb->update`, not `wp_update_post`, as `od-pages.php` writes, for
+ * the history it gives.
  */
 function od_wp_rename_pages(bool $apply): void
 {
