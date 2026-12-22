@@ -1,8 +1,8 @@
 import { DOMNode, Element, Text, domToReact } from 'html-react-parser';
 import { Fragment, ReactElement } from 'react';
 import { ProtectedEmail } from '@/shared/ui/components/ProtectedEmail';
+import { EMAIL } from './emails';
 
-const EMAIL = /([A-Za-z0-9._%+-]+)@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})/g;
 const MAILTO = /^mailto:([A-Za-z0-9._%+-]+)@([A-Za-z0-9.-]+\.[A-Za-z]{2,})(\?.*)?$/i;
 
 const insideLink = (node: DOMNode): boolean => {

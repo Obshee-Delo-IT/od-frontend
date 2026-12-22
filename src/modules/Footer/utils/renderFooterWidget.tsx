@@ -1,5 +1,6 @@
 import parse, { domToReact, Element } from 'html-react-parser';
 import { ReactNode } from 'react';
+import { protectEmail } from '@/shared/lib/wpContent/protectEmails';
 import { OdnoklassnikiIcon, VkIcon, YoutubeIcon } from '@/shared/ui/components/Icons';
 import type { DOMNode, HTMLReactParserOptions } from 'html-react-parser';
 
@@ -47,6 +48,11 @@ const socialFor = (className = '') =>
 export const renderFooterWidget = (html: string, linkClassName?: string): ReactNode => {
   const options: HTMLReactParserOptions = {
     replace: (domNode) => {
+      const email = protectEmail(domNode);
+      if (email) {
+        return email;
+      }
+
       if (!isElement(domNode)) {
         return domNode;
       }

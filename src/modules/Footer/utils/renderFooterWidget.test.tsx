@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { renderFooterWidget } from './renderFooterWidget';
 
@@ -64,5 +65,13 @@ describe('renderFooterWidget', () => {
     render(<>{renderFooterWidget('<a class="cmsms-icon-telegram" href="/tg/">TG</a>')}</>);
 
     expect(screen.getByRole('link', { name: 'TG' })).toBeInTheDocument();
+  });
+});
+
+describe('renderFooterWidget, hiding addresses', () => {
+  it('serves no whole address in the server HTML', () => {
+    const html = '<p><b>Электронная почта:</b><br>web@example.org</p>';
+
+    expect(renderToString(<>{renderFooterWidget(html)}</>)).not.toContain('web@example.org');
   });
 });
