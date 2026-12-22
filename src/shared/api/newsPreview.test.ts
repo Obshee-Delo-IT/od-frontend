@@ -180,3 +180,9 @@ describe('buildNewsPreview, dropping the headline echo', () => {
     expect(buildNewsPreview(`<p>${text}</p>`, null)).toBe(text);
   });
 });
+
+describe('buildNewsPreview, hiding addresses', () => {
+  it('masks e-mails in the description text', () => {
+    expect(buildNewsPreview('', '<p>Пишите: a.b@example.org</p>')).toBe('Пишите: a.b (at) example.org');
+  });
+});

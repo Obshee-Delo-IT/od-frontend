@@ -1,4 +1,5 @@
 import { decodeEntities } from '@/shared/lib/decodeEntities';
+import { maskEmails } from '@/shared/lib/wpContent/emails';
 
 const MAX_PREVIEW = 300;
 
@@ -169,7 +170,7 @@ export const buildNewsPreview = (
   const excerpt = stripHtml(excerptHtml?.replace(MORE_LINK, ''));
   const fromExcerpt = echo ? withoutLeadingTitle(excerpt, title) : excerpt;
   if (fromExcerpt) {
-    return truncate(fromExcerpt);
+    return truncate(maskEmails(fromExcerpt));
   }
   const content = stripHtml(contentHtml);
   // The echo-free body, else whatever text exists: a description that repeats
@@ -177,5 +178,5 @@ export const buildNewsPreview = (
   // its own title («Письмо Путину. Откровение.») has nothing else to offer.
   const text = (echo ? withoutLeadingTitle(content, title) : content) || excerpt || content;
 
-  return text ? truncate(text) : null;
+  return text ? truncate(maskEmails(text)) : null;
 };
