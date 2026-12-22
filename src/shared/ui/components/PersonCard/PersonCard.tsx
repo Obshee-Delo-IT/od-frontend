@@ -8,6 +8,7 @@ import {
   UserIcon,
   VkOutlineIcon,
 } from '@/shared/ui/components/Icons';
+import { ProtectedEmail } from '@/shared/ui/components/ProtectedEmail';
 import css from './PersonCard.module.css';
 
 /** The four contact shapes a `profile` record's body actually links. */
@@ -67,6 +68,22 @@ const CONTACT_ICONS: Record<PersonContactKind, React.FC<BaseIconProps>> = {
   email: EmailIcon,
   telegram: TelegramIcon,
   vk: VkOutlineIcon,
+};
+
+const MAILTO = /^mailto:([^@?]+)@([^?]+)(\?.*)?$/i;
+
+/** E-mail rows go through `ProtectedEmail`, so a card never serves a whole address to a scraper. */
+const ContactLink = ({ kind, href, label }: PersonContact) => {
+  const mail = kind === 'email' ? MAILTO.exec(href) : null;
+  if (!mail) {
+    return <a href={href}>{label}</a>;
+  }
+  const [, user, domain, query] = mail;
+  return (
+    <ProtectedEmail user={user} domain={domain} query={query}>
+      {label.toLowerCase() === `${user}@${domain}`.toLowerCase() ? undefined : label}
+    </ProtectedEmail>
+  );
 };
 
 /**
@@ -136,7 +153,7 @@ export const PersonCard: React.FC<PersonCardProps> = ({
                     so a screen reader announcing «изображение» first would only
                     add noise. */}
                 <Icon size={24} className={css.contactIcon} aria-hidden />
-                <a href={href}>{label}</a>
+                <ContactLink kind={kind} href={href} label={label} />
               </li>
             );
           })}

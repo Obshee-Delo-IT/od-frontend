@@ -1,5 +1,6 @@
 import { Theme } from '@radix-ui/themes';
 import { render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { PersonCard } from './PersonCard';
 
@@ -58,5 +59,19 @@ describe('<PersonCard />', () => {
     expect(screen.getByText('Х')).toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
+  });
+});
+
+describe('<PersonCard /> e-mail rows', () => {
+  const contacts = [{ kind: 'email' as const, href: 'mailto:p@example.org', label: 'p@example.org' }];
+
+  it('serves no whole address in the server HTML', () => {
+    expect(renderToString(<PersonCard name="Имя" contacts={contacts} />)).not.toContain('p@example.org');
+  });
+
+  it('shows the mailto link in the browser', () => {
+    renderInTheme(<PersonCard name="Имя" contacts={contacts} />);
+
+    expect(screen.getByRole('link', { name: 'p@example.org' })).toHaveAttribute('href', 'mailto:p@example.org');
   });
 });

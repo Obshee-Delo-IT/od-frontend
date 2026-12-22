@@ -1,5 +1,6 @@
 import parse, { DOMNode, Element, Text, domToReact, Comment } from 'html-react-parser';
 import { Children, JSX, ReactElement, ReactNode } from 'react';
+import { protectEmail } from './protectEmails';
 
 type PostContent = {
   body?: string | JSX.Element | JSX.Element[];
@@ -126,6 +127,11 @@ export const parsePost = (data = '', { liftHeader = true, embeds }: ParsePostOpt
     replace: (domNode) => {
       if (domNode instanceof Comment) {
         return <></>;
+      }
+
+      const email = protectEmail(domNode);
+      if (email) {
+        return email;
       }
 
       if (!isElement(domNode)) {
