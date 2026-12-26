@@ -31,6 +31,13 @@ describe('robots', () => {
     expect(disallowed()).toContain('/*?s=');
   });
 
+  it('blocks combinations of film topics but not a single topic', () => {
+    expect(disallowed()).toContain('/*topic=*,');
+    disallowed().forEach((path) => {
+      expect(path).not.toMatch(/topic=\*?$/);
+    });
+  });
+
   it('leaves pagination and Next assets crawlable', () => {
     disallowed().forEach((path) => {
       expect(path).not.toBe('/*?');
