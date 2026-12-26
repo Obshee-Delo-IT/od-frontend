@@ -30,6 +30,14 @@ const robots = (): MetadataRoute.Robots => ({
         // trained crawlers on `?s=` and it is an unbounded URL space either way.
         '/search',
         '/*?s=',
+        // The film catalogue's topic chips are multi-select links: every chip
+        // points at «current topics ± this one», so ten topics make 2¹⁰ sets on
+        // each of six catalogue views, every one with its own pagination. Those
+        // views are already `noindex, follow`, so crawlers fetched them all and
+        // followed the chips onward — each fetch a fresh uncached WP REST query
+        // (93 % of the backend's CPU on 2026-12-24). Only *combinations* are
+        // closed: a single topic (`?topic=alcohol`) and its pages stay open.
+        '/*topic=*,',
       ],
     },
   ],
