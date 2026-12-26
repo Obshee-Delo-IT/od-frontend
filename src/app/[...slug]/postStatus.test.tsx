@@ -10,12 +10,12 @@ import { FilmPage } from '@/modules/Video/FilmPage';
  * unlike the collection route, which defaults to `publish` — so
  * `check_read_permission()` falls through to `current_user_can('read_post')`
  * and, for an account that may read them, returns drafts, pending, private and
- * future-dated posts in full. Without the guard in `resolvePostKind`, `/<id>/`
- * would publish anything an editor had not.
+ * future-dated posts in full. Without the guard in `fetchPost`, `/<id>/` would
+ * publish anything an editor had not.
  *
- * Each test uses a **distinct id**: `resolvePostKind` runs through React's
- * `cache()`, which memoises per call site, so a reused id would serve one test
- * the previous one's answer.
+ * Each test uses a **distinct id**: `cachedFetchPost` runs through React's
+ * `cache()`, and a reused id would serve one test the previous one's answer
+ * wherever that memoises.
  */
 
 const wpFetch = vi.fn<(path: string, init?: unknown) => Promise<Response>>();
@@ -25,7 +25,6 @@ vi.mock('@/shared/api/httpClient', async (importOriginal) => ({
   wpFetch: (path: string, init?: unknown) => wpFetch(path, init),
 }));
 
-vi.mock('@/shared/api/fetchNews', () => ({ cachedFetchNews: vi.fn().mockResolvedValue(null) }));
 vi.mock('@/shared/api/fetchWpPage', () => ({
   cachedFetchWpPage: vi.fn().mockResolvedValue(null),
   fetchWpPage: vi.fn().mockResolvedValue(null),
@@ -48,7 +47,7 @@ const { default: Page, generateMetadata } = await import('./page');
 const render = (id: string) => Page({ params: Promise.resolve({ slug: [id] }) });
 const metadata = (id: string) => generateMetadata({ params: Promise.resolve({ slug: [id] }) });
 
-/** What `?_fields=id,format,status` comes back with. */
+/** The fields of the post response these tests turn on. */
 const post = (id: number, status: string, format = 'standard') =>
   new Response(JSON.stringify({ id, format, status }), {
     status: 200,
@@ -63,11 +62,11 @@ describe('the numeric branch declines unpublished posts', () => {
     await expect(render(id)).rejects.toBeInstanceOf(NotFound);
   });
 
-  it('asks WordPress for the status in the first place', async () => {
+  it('asks for the whole post, so no `_fields` filter can drop the status', async () => {
     wpFetch.mockClear().mockResolvedValue(post(91001, 'draft'));
 
     await expect(render('91001')).rejects.toBeInstanceOf(NotFound);
-    expect(wpFetch).toHaveBeenCalledWith(expect.stringContaining('_fields=id,format,status'), expect.anything());
+    expect(wpFetch).toHaveBeenCalledWith('/wp/v2/posts/91001?_embed=wp:featuredmedia', expect.anything());
   });
 
   it('gives an unpublished post no metadata either, so nothing leaks through <title>', async () => {

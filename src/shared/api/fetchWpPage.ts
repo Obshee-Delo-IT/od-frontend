@@ -197,5 +197,5 @@ export const fetchWpPage = async (path: string, pageNumber = 1): Promise<WpPageC
   };
 };
 
-/** Per-render dedup (page + `generateMetadata`), same pattern as `cachedFetchNews`. */
+/** Per-render dedup (page + `generateMetadata`), same pattern as `cachedFetchPost`. */
 export const cachedFetchWpPage = cache(fetchWpPage);

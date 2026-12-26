@@ -109,8 +109,8 @@ const OG_MIN_SIDE = 200;
 
 /**
  * The image a card advertises, with `og:image:width`/`height` whenever the
- * fetcher already knew them (`media_details` rides along in the post's `_embed`
- * and costs one extra field on the attachment request).
+ * fetcher already knew them (`media_details` rides along in the post's `_embed`,
+ * news and film alike).
  *
  * Two jobs, both measured on production. The numbers let a crawler lay the card
  * out on the **first** share, before it has fetched the file — which for a news

@@ -123,8 +123,10 @@ interface RawAcf {
 export interface RawVideoPost {
   id?: number;
   link?: string;
-  date?: string;
-  date_gmt?: string;
+  // `null` because the generated `post` schema allows it, and the single-post
+  // fetch (`fetchPost`) hands this mapper that type.
+  date?: string | null;
+  date_gmt?: string | null;
   format?: string;
   title?: { rendered?: string };
   content?: { rendered?: string };

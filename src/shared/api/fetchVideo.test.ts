@@ -17,6 +17,7 @@ const makeResponse = (body: unknown) => new Response(JSON.stringify(body), { sta
 
 const filmPost = {
   id: 71933,
+  status: 'publish',
   format: 'video',
   title: { rendered: 'Спасибо за жизнь' },
   link: 'https://wp.test/?p=71933',
@@ -42,7 +43,7 @@ describe('fetchVideo', () => {
 
     const film = await fetchVideo('71933');
 
-    expect(wpFetch.mock.calls[0][0]).toBe('/wp/v2/posts/71933?_embed=1');
+    expect(wpFetch.mock.calls[0][0]).toBe('/wp/v2/posts/71933?_embed=wp:featuredmedia');
     expect(film?.id).toBe(71933);
     expect(film?.title).toBe('Спасибо за жизнь');
     expect(film?.kinescopeId).toBe('abc123');
@@ -59,7 +60,13 @@ describe('fetchVideo', () => {
     expect(await fetchVideo('123')).toBeNull();
   });
 
-  it('returns null for a non-2xx response', async () => {
+  it('returns null for an unpublished film', async () => {
+    wpFetch.mockResolvedValue(makeResponse({ ...filmPost, status: 'draft' }));
+
+    expect(await fetchVideo('71934')).toBeNull();
+  });
+
+  it('returns null when WordPress has no such post', async () => {
     wpFetch.mockResolvedValue(new Response('Not Found', { status: 404 }));
 
     expect(await fetchVideo('999999')).toBeNull();

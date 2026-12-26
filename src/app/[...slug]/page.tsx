@@ -5,8 +5,7 @@ import { NewsArticle, newsMetadata } from '@/modules/News/NewsArticle';
 import { FilmPage, filmMetadata } from '@/modules/Video/FilmPage';
 import { WpPage, wpPageMetadata } from '@/modules/WpPage';
 import { cachedFetchVideo } from '@/shared/api';
-import { postTag, WP_TAGS, wpCache } from '@/shared/api/cacheTags';
-import { cachedFetchNews } from '@/shared/api/fetchNews';
+import { cachedFetchPost } from '@/shared/api/fetchPost';
 import { cachedFetchWpPage } from '@/shared/api/fetchWpPage';
 import { client, wpFetch } from '@/shared/api/httpClient';
 import { allFilmCategoryIds } from '@/shared/api/termIds';
@@ -80,50 +79,6 @@ const nativeWpPath = (slug: string[] | undefined): string | null => {
 };
 
 /**
- * Which detail page a legacy `/<id>` resolves to, or `null` when no such post
- * exists. Deliberately a cheap `_fields` probe rather than a full fetch: the
- * page component re-fetches what it needs, and this has to run in
- * `generateMetadata` too. `cache()` dedups the two calls within one render.
- *
- * A raw `wpFetch` (not the openapi client) because the client's middleware
- * throws on a non-2xx — here a 404 is an expected answer, not an error.
- *
- * **`status` is not decoration.** `httpClient` signs every request with an
- * application password, so WordPress answers as that account; the *single-item*
- * post route registers no `status` argument (only the collection route does,
- * defaulting to `publish`), so `check_read_permission()` falls through to
- * `current_user_can('read_post')` and, for an account that may read them, hands
- * back drafts, pending, private and future-dated posts in full. Without the
- * guard below any such post would render publicly at its bare `/<id>/`, and
- * `revalidate = 3600` would then cache it. This is the one gate both the page
- * and `generateMetadata` pass through.
- *
- * **Only a definite answer is `null`.** `notFound()` is a render like any other
- * under ISR: Next stores the 404 for the full `revalidate` window, and a
- * background revalidation that hits it *replaces* a good cached page. A thrown
- * error is never stored — the visitor gets an uncached 500, a revalidation keeps
- * serving the previous page and retries (`server/response-cache/index.js`,
- * `retainPreviousCacheEntry`). So 404 (no such post) and 403 (exists, not
- * readable) mean «not found»; everything else — a 5xx, a 429, a WAF page
- * (`wpFetch` turns it into a 502), a 401 from a broken application password —
- * throws, and a network failure already does.
- */
-const resolvePostKind = cache(async (id: string): Promise<'film' | 'news' | null> => {
-  const res = await wpFetch(`/wp/v2/posts/${id}?_fields=id,format,status`, wpCache([WP_TAGS.posts, postTag(id)]));
-  if (res.status === 404 || res.status === 403) {
-    return null;
-  }
-  if (!res.ok) {
-    throw new Error(`[resolvePostKind] WordPress answered ${res.status} ${res.statusText} for post ${id}`);
-  }
-  const post = (await res.json()) as { id?: number; format?: string; status?: string } | null;
-  if (!post?.id || post.status !== 'publish') {
-    return null;
-  }
-  return post.format === 'video' ? 'film' : 'news';
-});
-
-/**
  * Untagged on purpose, unlike every other WP call (B3): this runs once per
  * build to pick the ISR seed, and its result is a list of ids rather than
  * rendered content — there is nothing for `/api/revalidate/` to usefully purge,
@@ -149,7 +104,7 @@ export async function generateStaticParams() {
 
 /**
  * One legacy load per render pass, shared by `generateMetadata` and the page —
- * the same trick `resolvePostKind` uses above.
+ * the same trick `cachedFetchPost` uses for the numeric branch.
  *
  * Keyed by the **path string**, not the slug array. `cache()` memoises on
  * reference equality of its arguments, and `await params` hands each caller its
@@ -226,15 +181,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     };
   }
 
-  const kind = await resolvePostKind(id);
-  if (kind === 'film') {
+  // The same request the page makes (`cache()`d by id), and the same gate:
+  // `null` for a draft, private or future post, so none of it reaches <title>.
+  const post = await cachedFetchPost(id);
+  if (!post) {
+    return {};
+  }
+  if (post.format === 'video') {
     const film = await cachedFetchVideo(id);
     return film ? filmMetadata(film) : {};
   }
-  if (kind === 'news') {
-    return newsMetadata(await cachedFetchNews(id), id);
-  }
-  return {};
+  return newsMetadata(post, id);
 }
 
 const Page = async ({ params }: { params: Promise<{ slug: string[] }> }) => {
@@ -297,12 +254,15 @@ const Page = async ({ params }: { params: Promise<{ slug: string[] }> }) => {
     );
   }
 
-  const kind = await resolvePostKind(id);
-  if (!kind) {
+  // One request decides which page this is and whether it may be shown at all
+  // (`fetchPost` has the status and 404-versus-throw reasoning), and both page
+  // bodies read their content from that same response.
+  const post = await cachedFetchPost(id);
+  if (!post) {
     notFound();
   }
 
-  return kind === 'film' ? <FilmPage id={id} /> : <NewsArticle id={id} />;
+  return post.format === 'video' ? <FilmPage id={id} /> : <NewsArticle id={id} />;
 };
 
 export default Page;
