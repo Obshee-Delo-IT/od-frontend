@@ -1,7 +1,6 @@
 import { cache } from 'react';
-import { postTag, WP_TAGS, wpCache } from './cacheTags';
-import { mapVideoSummary, type RawVideoPost, type VideoSummary } from './fetchVideoList';
-import { wpFetch } from './httpClient';
+import { cachedFetchPost } from './fetchPost';
+import { mapVideoSummary, type VideoSummary } from './fetchVideoList';
 
 interface VideoDetail extends VideoSummary {
   /** Rendered post body — the «О фильме» description (Gutenberg HTML). */
@@ -10,21 +9,17 @@ interface VideoDetail extends VideoSummary {
 
 /**
  * Single film for the player page (canonical URL `/<id>`, see A8). Returns
- * `null` for a missing id or a post that isn't `format=video` (plain news ids
- * don't get a film page), so the route can `notFound()`.
+ * `null` for a missing or unpublished post, or one that isn't `format=video`
+ * (plain news ids don't get a film page), so the route can `notFound()`.
+ *
+ * Mapped from the catch-all's own post fetch rather than a request of its own:
+ * that one already carries the featured image the mapper reads, and it throws
+ * on an outage, where a second request answering `null` here would have stored
+ * a 404 over a good page.
  */
 export const fetchVideo = async (id: string): Promise<VideoDetail | null> => {
-  if (!/^\d+$/.test(id)) {
-    return null;
-  }
-
-  const res = await wpFetch(`/wp/v2/posts/${id}?_embed=1`, wpCache([WP_TAGS.posts, WP_TAGS.films, postTag(id)]));
-  if (!res.ok) {
-    return null;
-  }
-
-  const post = (await res.json()) as RawVideoPost;
-  if (!post?.id || post.format !== 'video') {
+  const post = await cachedFetchPost(id);
+  if (!post || post.format !== 'video') {
     return null;
   }
 
@@ -32,5 +27,5 @@ export const fetchVideo = async (id: string): Promise<VideoDetail | null> => {
   return { ...summary, contentHtml: post.content?.rendered ?? '' };
 };
 
-/** Per-render dedup (page + generateMetadata), same pattern as cachedFetchNews. */
+/** Per-render dedup (page + generateMetadata), same pattern as cachedFetchPost. */
 export const cachedFetchVideo = cache(fetchVideo);

@@ -1,8 +1,7 @@
 import { Text, VisuallyHidden } from '@radix-ui/themes';
 import { NewsletterSignup } from '@/modules/NewsletterSignup';
 import { extractFirstImage } from '@/shared/api/extractFirstImage';
-import { cachedFetchFeaturedImage } from '@/shared/api/fetchFeaturedImage';
-import { cachedFetchNews } from '@/shared/api/fetchNews';
+import { cachedFetchPost, featuredImage, type WpPost } from '@/shared/api/fetchPost';
 import { wpBaseUrl } from '@/shared/api/httpClient';
 import { resolveMediaUrl } from '@/shared/api/mediaUrl';
 import { buildNewsPreview, stripHtml } from '@/shared/api/newsPreview';
@@ -34,10 +33,11 @@ interface NewsArticleProps {
    that doesn't follow the hop shows no image at all.
 
    Stated once because the card and the JSON-LD must name the same picture, and
-   free to call twice: the fetch is React-`cache()`d and `resolveMediaUrl`'s HEAD
-   probe is memoised, so the second caller in a render pass adds no request. */
-const leadImage = async (post: Awaited<ReturnType<typeof cachedFetchNews>>, id: string) => {
-  const featured = await cachedFetchFeaturedImage(post?.featured_media, id);
+   free to call twice: the attachment arrives embedded in the post itself
+   (`fetchPost`), and `resolveMediaUrl`'s HEAD probe is memoised, so neither
+   caller adds a request. */
+const leadImage = async (post: WpPost | null) => {
+  const featured = await featuredImage(post);
   const url = featured?.url ?? (await resolveMediaUrl(extractFirstImage(post?.content?.rendered, wpBaseUrl)));
 
   return { featured, url };
@@ -48,17 +48,14 @@ const leadImage = async (post: Awaited<ReturnType<typeof cachedFetchNews>>, id: 
  * the legacy `/<id>/` this route was reached by — the same address the sitemap
  * publishes and `/news/<id>` redirects to.
  */
-export const newsMetadata = async (
-  post: Awaited<ReturnType<typeof cachedFetchNews>>,
-  id: string
-): Promise<Metadata> => {
+export const newsMetadata = async (post: WpPost | null, id: string): Promise<Metadata> => {
   const title = stripHtml(post?.title?.rendered) || undefined;
   // Same source as the film page: WP's excerpt, stripped of markup, falling
   // back to the body for the many posts that have no manual excerpt — and with
   // the headline dropped when the body opens by repeating it.
   const description = buildNewsPreview(post?.excerpt?.rendered, post?.content?.rendered, title) ?? undefined;
   const url = canonicalUrl(`/${id}/`);
-  const { featured, url: image } = await leadImage(post, id);
+  const { featured, url: image } = await leadImage(post);
 
   return {
     title,
@@ -89,7 +86,7 @@ export const newsMetadata = async (
  * plan), and that route is a catch-all dispatcher shared with films.
  */
 export const NewsArticle = async ({ id }: NewsArticleProps) => {
-  const data = await cachedFetchNews(id);
+  const data = await cachedFetchPost(id);
 
   const [category, region] = data?.categories ?? [];
 
@@ -107,7 +104,7 @@ export const NewsArticle = async ({ id }: NewsArticleProps) => {
     id,
     headline: title,
     description: buildNewsPreview(data?.excerpt?.rendered, data?.content?.rendered, title || undefined),
-    image: (await leadImage(data, id)).url,
+    image: (await leadImage(data)).url,
     datePublished: data?.date_gmt ? `${data.date_gmt}Z` : null,
     dateModified: data?.modified_gmt ? `${data.modified_gmt}Z` : null,
   });
